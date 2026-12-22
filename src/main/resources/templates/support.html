@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bảng điều khiển Nhân viên Hỗ trợ | Support Console</title>
+
+    <!-- Bootstrap 5.3.3 & Bootstrap Icons qua CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link th:href="@{/css/chat.css}" rel="stylesheet">
+</head>
+<body>
+
+<!-- Thanh điều hướng phía trên -->
+<nav class="app-navbar">
+    <div class="container-fluid px-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <a class="app-brand" th:href="@{/support}">
+            <span class="brand-icon"><i class="bi bi-headset"></i></span>
+            <span>SupportDesk &mdash; Nhân viên Hỗ trợ</span>
+        </a>
+
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <!-- Cho phép nhân viên tùy chỉnh tên hiển thị khi trả lời khách -->
+            <div class="input-group input-group-sm" style="width: 210px;">
+                <span class="input-group-text bg-white border-0"><i class="bi bi-person-badge text-primary"></i></span>
+                <input type="text"
+                       id="agentNameInput"
+                       class="form-control border-0"
+                       value="Nhân viên Hỗ trợ"
+                       maxlength="35"
+                       title="Tên nhân viên hiển thị khi gửi tin">
+            </div>
+
+            <span id="supportConnectionStatus" class="status-pill">
+                <span class="status-dot disconnected"></span>
+                <span class="status-text">Đang kết nối...</span>
+            </span>
+
+            <a th:href="@{/customer}" class="btn btn-light btn-sm fw-semibold rounded-pill px-3">
+                <i class="bi bi-person-circle me-1"></i>Trang Khách hàng
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- Giao diện chính 2 cột: Trái = Danh sách khách hàng, Phải = Khung chat -->
+<main class="container-fluid px-3 py-3 flex-grow-1">
+    <div class="support-shell row g-0">
+
+        <!-- CỘT TRÁI: Danh sách khách hàng đang cần hỗ trợ -->
+        <aside class="col-12 col-md-4 col-lg-3 room-sidebar">
+            <div class="sidebar-header">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="fw-bold text-primary">
+                        <i class="bi bi-people-fill me-1"></i>Khách hàng
+                    </span>
+                    <span id="onlineCountBadge" class="badge rounded-pill bg-success">0 Online</span>
+                </div>
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text"
+                           id="roomSearchInput"
+                           class="form-control bg-light border-start-0"
+                           placeholder="Tìm theo tên hoặc mã phòng...">
+                </div>
+            </div>
+
+            <div id="roomList" class="room-list">
+                <div id="noRoomsHint" class="text-center text-muted small py-5 px-3">
+                    <i class="bi bi-inbox fs-2 d-block mb-2 text-primary opacity-50"></i>
+                    Chưa có khách hàng nào kết nối.<br>
+                    Hãy mở tab <strong>/customer</strong> để bắt đầu phiên chat thử nghiệm.
+                </div>
+            </div>
+        </aside>
+
+        <!-- CỘT PHẢI: Khung chat trực tiếp với khách hàng đang chọn -->
+        <section class="col-12 col-md-8 col-lg-9 d-flex flex-column h-100 support-chat-column">
+
+            <!-- Trạng thái mặc định khi chưa chọn phòng nào -->
+            <div id="emptyChatState" class="empty-state">
+                <div class="empty-state-icon">
+                    <i class="bi bi-chat-square-text"></i>
+                </div>
+                <h2 class="h5 fw-bold text-dark mb-1">Chọn một khách hàng để bắt đầu hỗ trợ</h2>
+                <p class="small mb-0" style="max-width: 380px;">
+                    Danh sách bên trái sẽ tự động cập nhật real-time mỗi khi có khách hàng mới kết nối
+                    hoặc gửi tin nhắn qua kênh <code>/topic/support/notifications</code>.
+                </p>
+            </div>
+
+            <!-- Khung chat khi đã chọn phòng -->
+            <div id="activeChatPanel" class="d-none flex-column h-100">
+                <div class="chat-header">
+                    <div class="d-flex align-items-center gap-3 min-w-0">
+                        <div class="room-avatar-wrap">
+                            <div id="activeCustomerAvatar" class="avatar-circle">K</div>
+                            <span id="activePresenceDot" class="presence-dot"></span>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="fw-bold d-flex align-items-center gap-2 flex-wrap">
+                                <span id="activeCustomerName">Khách hàng</span>
+                                <span id="activeRoomIdBadge" class="room-badge">ROOM</span>
+                            </div>
+                            <div id="activeCustomerStatus" class="small text-muted">Đang hoạt động</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Khu vực tin nhắn -->
+                <div id="supportMessages" class="messages-area"></div>
+
+                <!-- Gợi ý trả lời nhanh + thanh nhập tin -->
+                <div class="chat-composer">
+                    <div class="d-flex gap-1 mb-2 overflow-auto pb-1">
+                        <button type="button" class="btn btn-outline-primary quick-reply-btn"
+                                data-reply="Xin chào! Tôi là nhân viên hỗ trợ. Tôi có thể giúp gì cho bạn hôm nay?">
+                            Lời chào mở đầu
+                        </button>
+                        <button type="button" class="btn btn-outline-primary quick-reply-btn"
+                                data-reply="Cảm ơn bạn đã cung cấp thông tin. Vui lòng đợi trong giây lát để tôi kiểm tra nhé!">
+                            Đang kiểm tra
+                        </button>
+                        <button type="button" class="btn btn-outline-primary quick-reply-btn"
+                                data-reply="Vấn đề đã được ghi nhận và xử lý. Bạn còn cần hỗ trợ thêm điều gì không ạ?">
+                            Đã xử lý xong
+                        </button>
+                    </div>
+
+                    <form id="supportMessageForm" class="d-flex gap-2 align-items-center">
+                        <input type="text"
+                               id="supportMessageInput"
+                               class="form-control chat-input"
+                               placeholder="Nhập câu trả lời gửi tới khách hàng..."
+                               autocomplete="off"
+                               maxlength="500">
+                        <button type="submit" id="supportSendBtn" class="btn btn-primary btn-send">
+                            <i class="bi bi-send-fill me-1"></i>Gửi trả lời
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+        </section>
+    </div>
+</main>
+
+<footer class="student-footer">
+    Bài tập Lập trình Web &bull; Spring Boot WebSocket (STOMP + SockJS) &bull;
+    <strong>Dương Thị Như Ngọc</strong> (MSSV: <strong>24110038</strong>)
+</footer>
+
+<!-- Thư viện SockJS, Stomp.js & Bootstrap JS qua CDN ổn định -->
+<script src="https://cdn.jsdelivr.net/npm/sockjs-client@1.6.1/dist/sockjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Script xử lý WebSocket phía Nhân viên hỗ trợ -->
+<script th:src="@{/js/support-chat.js}"></script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hỗ trợ Khách hàng Trực tuyến | Customer Chat</title>
+
+    <!-- Bootstrap 5.3.3 & Bootstrap Icons qua CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link th:href="@{/css/chat.css}" rel="stylesheet">
+</head>
+<body>
+
+<!-- Thanh điều hướng phía trên -->
+<nav class="app-navbar">
+    <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <a class="app-brand" th:href="@{/customer}">
+            <span class="brand-icon"><i class="bi bi-chat-dots-fill"></i></span>
+            <span>SupportDesk Live Chat</span>
+        </a>
+
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span id="connectionStatus" class="status-pill">
+                <span class="status-dot disconnected"></span>
+                <span class="status-text">Chưa kết nối</span>
+            </span>
+            <a th:href="@{/support}" class="btn btn-light btn-sm fw-semibold rounded-pill px-3">
+                <i class="bi bi-headset me-1"></i>Trang Nhân viên
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- Nội dung chính -->
+<main class="container flex-grow-1 d-flex align-items-center justify-content-center py-3">
+
+    <!-- GIAI ĐOẠN 1: Form nhập tên khách hàng để bắt đầu phiên chat -->
+    <section id="joinSection" class="join-card">
+        <div class="join-card-header">
+            <div class="join-avatar">
+                <i class="bi bi-headset"></i>
+            </div>
+            <h1 class="h4 fw-bold mb-1">Chào mừng bạn đến Hỗ trợ Trực tuyến</h1>
+            <p class="mb-0 small opacity-75">Kết nối ngay với nhân viên tư vấn qua WebSocket thời gian thực</p>
+        </div>
+
+        <div class="p-4">
+            <form id="joinForm">
+                <div class="mb-3">
+                    <label for="customerNameInput" class="form-label fw-semibold">Tên của bạn</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white"><i class="bi bi-person text-primary"></i></span>
+                        <input type="text"
+                               class="form-control"
+                               id="customerNameInput"
+                               maxlength="40"
+                               placeholder="Ví dụ: Minh Anh, Nguyễn Văn A..."
+                               required>
+                        <button type="button"
+                                class="btn btn-outline-primary"
+                                id="randomNameBtn"
+                                title="Tạo mã khách hàng ngẫu nhiên">
+                            <i class="bi bi-shuffle"></i>
+                        </button>
+                    </div>
+                    <div class="form-text">Nhấn nút <i class="bi bi-shuffle"></i> để tự tạo mã khách hàng ngẫu nhiên.</div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="topicSelect" class="form-label fw-semibold">Chủ đề cần hỗ trợ <span class="text-muted fw-normal">(tùy chọn)</span></label>
+                    <select id="topicSelect" class="form-select">
+                        <option value="">-- Chọn chủ đề hỗ trợ --</option>
+                        <option value="Tư vấn sản phẩm / dịch vụ">Tư vấn sản phẩm / dịch vụ</option>
+                        <option value="Hỗ trợ đơn hàng / thanh toán">Hỗ trợ đơn hàng / thanh toán</option>
+                        <option value="Báo lỗi kỹ thuật">Báo lỗi kỹ thuật</option>
+                        <option value="Câu hỏi khác">Câu hỏi khác</option>
+                    </select>
+                </div>
+
+                <div id="joinError" class="alert alert-danger py-2 small d-none" role="alert"></div>
+
+                <button type="submit" id="startChatBtn" class="btn btn-primary w-100 py-2 fw-semibold rounded-pill">
+                    <i class="bi bi-send-check me-2"></i>Bắt đầu phiên chat hỗ trợ
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- GIAI ĐOẠN 2: Khung chat thời gian thực -->
+    <section id="chatSection" class="chat-shell d-none">
+        <div class="chat-header">
+            <div class="d-flex align-items-center gap-3 min-w-0">
+                <div class="avatar-circle support-avatar">
+                    <i class="bi bi-headset"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="fw-bold d-flex align-items-center gap-2 flex-wrap">
+                        <span>Bộ phận Hỗ trợ Khách hàng</span>
+                        <span id="roomCodeBadge" class="room-badge">ROOM</span>
+                    </div>
+                    <div class="small text-muted">
+                        Đang chat với tên: <strong id="displayCustomerName" class="text-primary"></strong>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" id="leaveChatBtn" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                <i class="bi bi-box-arrow-right me-1"></i>Kết thúc
+            </button>
+        </div>
+
+        <!-- Vùng hiển thị tin nhắn -->
+        <div id="customerMessages" class="messages-area"></div>
+
+        <!-- Form gửi tin nhắn -->
+        <form id="customerMessageForm" class="chat-composer">
+            <div class="d-flex gap-2 align-items-center">
+                <input type="text"
+                       id="customerMessageInput"
+                       class="form-control chat-input"
+                       placeholder="Nhập tin nhắn cần hỗ trợ..."
+                       autocomplete="off"
+                       maxlength="500">
+                <button type="submit" id="customerSendBtn" class="btn btn-primary btn-send">
+                    <i class="bi bi-send-fill me-1"></i>Gửi
+                </button>
+            </div>
+        </form>
+    </section>
+
+</main>
+
+<footer class="student-footer">
+    Bài tập Lập trình Web &bull; Spring Boot WebSocket (STOMP + SockJS) &bull;
+    <strong>Dương Thị Như Ngọc</strong> (MSSV: <strong>24110038</strong>)
+</footer>
+
+<!-- Thư viện SockJS, Stomp.js & Bootstrap JS qua CDN ổn định -->
+<script src="https://cdn.jsdelivr.net/npm/sockjs-client@1.6.1/dist/sockjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Script xử lý WebSocket phía Khách hàng -->
+<script th:src="@{/js/customer-chat.js}"></script>
+</body>
+</html>
