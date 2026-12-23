@@ -4,29 +4,26 @@ import com.supportchat.model.ChatMessage;
 import com.supportchat.model.RoomSummary;
 import com.supportchat.model.SenderRole;
 import com.supportchat.service.ChatRoomService;
-import org.springframework.http.ResponseEntity;
 import org.springframework.messaging.handler.annotation.DestinationVariable;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.ResponseBody;
 
-import java.util.List;
 import java.util.Map;
 
 /**
- * Controller xử lý cả:
- * 1. Các bản tin WebSocket STOMP (@MessageMapping) để trao đổi tin nhắn thời gian thực.
- * 2. Các REST API phụ trợ (@GetMapping/@PostMapping) giúp trang /support tải lại danh sách
- *    phòng và lịch sử tin nhắn đã lưu tạm trong bộ nhớ khi mở tab sau khách hàng.
+ * Controller xử lý các bản tin WebSocket STOMP thời gian thực trên 2 kênh tách biệt:
+ * 1. "/topic/room/{roomId}": Kênh chat riêng 1-1 giữa đúng Khách hàng đó và Nhân viên.
+ * 2. "/topic/support/rooms": Kênh thông báo chung cho Nhân viên để cập nhật danh sách phòng real-time.
+ *
+ * (Các REST API đồng bộ danh sách phòng / lịch sử tin nhắn đã được tách sang ChatRestController.)
  */
 @Controller
 public class ChatController {
+
+    private static final String SUPPORT_ROOMS_TOPIC = "/topic/support/rooms";
 
     private final SimpMessagingTemplate messagingTemplate;
     private final ChatRoomService chatRoomService;
@@ -38,10 +35,10 @@ public class ChatController {
     }
 
     /**
-     * Nhận tin nhắn chat từ client gửi tới "/app/chat.sendMessage/{roomId}".
-     * Sau khi xử lý & lưu lịch sử vào In-Memory Repository:
-     * - Broadcast tin nhắn tới tất cả người đang ở trong phòng qua "/topic/room/{roomId}".
-     * - Thông báo cập nhật danh sách phòng (tin mới, badge chưa đọc) tới "/topic/support/notifications".
+     * Nhận tin nhắn chat gửi lên "/app/chat.sendMessage/{roomId}".
+     * - Lưu vào roomMessages[roomId] và cập nhật trạng thái/unreadCount của phòng.
+     * - Broadcast nội dung tin nhắn tới đúng phòng "/topic/room/{roomId}".
+     * - Broadcast object RoomSummary lên "/topic/support/rooms" để cột trái nhân viên đẩy khách lên đầu.
      */
     @MessageMapping("/chat.sendMessage/{roomId}")
     public void sendMessage(@DestinationVariable String roomId,
@@ -52,19 +49,18 @@ public class ChatController {
 
         RoomSummary summary = chatRoomService.processMessage(roomId, chatMessage);
 
-        // Gửi tin nhắn đến tất cả client đã subscribe phòng này
+        // Kênh 1: chỉ gửi nội dung tin nhắn cho đúng phòng chat
         messagingTemplate.convertAndSend("/topic/room/" + roomId, chatMessage);
 
-        // Gửi thông báo cập nhật danh sách khách hàng cho giao diện Nhân viên hỗ trợ
-        messagingTemplate.convertAndSend("/topic/support/notifications", summary);
+        // Kênh 2: gửi cập nhật tóm tắt phòng cho màn hình danh sách của nhân viên
+        messagingTemplate.convertAndSend(SUPPORT_ROOMS_TOPIC, summary);
     }
 
     /**
-     * Nhận yêu cầu tham gia phòng chat từ client gửi tới "/app/chat.addUser/{roomId}".
-     * - Lưu thông tin người dùng (username, roomId, role) vào sessionAttributes của WebSocket session
-     *   để WebSocketEventListener có thể phát sự kiện LEAVE khi người dùng đóng tab đột ngột.
-     * - Gửi thông báo JOIN tới "/topic/room/{roomId}".
-     * - Gửi thông báo có khách hàng mới / phòng cập nhật tới "/topic/support/notifications".
+     * Nhận sự kiện tham gia phòng chat gửi lên "/app/chat.addUser/{roomId}".
+     * - Lưu username, roomId, role vào sessionAttributes để WebSocketEventListener phát LEAVE khi đóng tab.
+     * - Broadcast thông báo JOIN vào "/topic/room/{roomId}".
+     * - Broadcast cập nhật phòng lên "/topic/support/rooms" (khách mới hiện ngay ở cột trái với status WAITING).
      */
     @MessageMapping("/chat.addUser/{roomId}")
     public void addUser(@DestinationVariable String roomId,
@@ -83,43 +79,10 @@ public class ChatController {
             sessionAttributes.put("role", role.name());
         }
 
-        // Broadcast thông báo người dùng đã tham gia vào phòng
+        // Kênh 1: thông báo trong phòng
         messagingTemplate.convertAndSend("/topic/room/" + roomId, chatMessage);
 
-        // Thông báo tới màn hình Nhân viên hỗ trợ để tự động thêm/cập nhật khách hàng ở cột trái
-        messagingTemplate.convertAndSend("/topic/support/notifications", summary);
-    }
-
-    /**
-     * REST API: Trả về danh sách tất cả các phòng chat hiện có trong bộ nhớ
-     * (dùng khi trang /support vừa mở lần đầu hoặc nhấn tải lại trang).
-     */
-    @GetMapping("/api/rooms")
-    @ResponseBody
-    public List<RoomSummary> getRooms() {
-        return chatRoomService.getAllRoomSummaries();
-    }
-
-    /**
-     * REST API: Trả về lịch sử tin nhắn của một phòng cụ thể khi nhân viên click chọn khách hàng.
-     */
-    @GetMapping("/api/rooms/{roomId}/messages")
-    @ResponseBody
-    public List<ChatMessage> getRoomMessages(@PathVariable String roomId) {
-        return chatRoomService.getRoomMessages(roomId);
-    }
-
-    /**
-     * REST API: Đánh dấu phòng đã được nhân viên đọc (reset badge số tin nhắn chưa đọc về 0).
-     */
-    @PostMapping("/api/rooms/{roomId}/read")
-    @ResponseBody
-    public ResponseEntity<RoomSummary> markRoomAsRead(@PathVariable String roomId) {
-        return chatRoomService.markRoomAsRead(roomId)
-                .map(summary -> {
-                    messagingTemplate.convertAndSend("/topic/support/notifications", summary);
-                    return ResponseEntity.ok(summary);
-                })
-                .orElseGet(() -> ResponseEntity.notFound().build());
+        // Kênh 2: cập nhật danh sách phòng real-time cho nhân viên
+        messagingTemplate.convertAndSend(SUPPORT_ROOMS_TOPIC, summary);
     }
 }

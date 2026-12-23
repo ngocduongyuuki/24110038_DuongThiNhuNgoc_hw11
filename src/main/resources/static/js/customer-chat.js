@@ -36,7 +36,9 @@
     let currentRoomId = '';
     let selectedTopic = '';
 
-    /** Tạo mã ngẫu nhiên gồm chữ in hoa và số (dễ đọc, ngắn gọn) */
+    const ROOM_STORAGE_KEY = 'support_chat_room_id';
+
+    /** Tạo mã ngắn ngẫu nhiên dùng cho tên khách hàng */
     function generateCode(prefix, length) {
         const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
         let result = '';
@@ -44,6 +46,31 @@
             result += chars.charAt(Math.floor(Math.random() * chars.length));
         }
         return `${prefix}-${result}`;
+    }
+
+    /**
+     * Lấy hoặc sinh roomId duy nhất cho từng tab trình duyệt bằng UUID + sessionStorage.
+     * Vì sessionStorage tách biệt theo từng tab nên mở 2 tab /customer khác nhau
+     * sẽ tạo ra 2 phòng hoàn toàn độc lập trên danh sách của Nhân viên hỗ trợ.
+     */
+    function getOrCreateRoomId() {
+        let existingId = sessionStorage.getItem(ROOM_STORAGE_KEY);
+        if (existingId) {
+            return existingId;
+        }
+        let uniquePart;
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+            uniquePart = window.crypto.randomUUID().split('-')[0].toUpperCase();
+        } else {
+            uniquePart = (Date.now().toString(36) + Math.random().toString(36).slice(2, 6)).toUpperCase();
+        }
+        const newRoomId = `ROOM-${uniquePart}`;
+        sessionStorage.setItem(ROOM_STORAGE_KEY, newRoomId);
+        return newRoomId;
+    }
+
+    function clearRoomId() {
+        sessionStorage.removeItem(ROOM_STORAGE_KEY);
     }
 
     /** Cập nhật badge trạng thái kết nối WebSocket ở thanh navbar */
@@ -203,6 +230,7 @@
         }
         stompClient = null;
         currentRoomId = '';
+        clearRoomId();
         chatSection.classList.add('d-none');
         joinSection.classList.remove('d-none');
         messagesContainer.innerHTML = '';
@@ -224,7 +252,7 @@
         }
         currentUser = name;
         selectedTopic = topicSelect.value;
-        currentRoomId = generateCode('ROOM', 4);
+        currentRoomId = getOrCreateRoomId();
         connect();
     });
 

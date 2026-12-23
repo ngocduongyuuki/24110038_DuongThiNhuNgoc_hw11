@@ -13,17 +13,18 @@ import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 import java.util.Map;
 
 /**
- * Lắng nghe các sự kiện vòng đời kết nối WebSocket (Spring ApplicationEvent).
+ * Lắng nghe sự kiện ngắt kết nối WebSocket (SessionDisconnectEvent).
  *
- * Khi người dùng đóng tab trình duyệt, nhấn thoát hoặc mất mạng, Spring tự động phát sinh
- * sự kiện SessionDisconnectEvent. Lớp này đọc lại thông tin đã lưu trong WebSocket Session
- * (từ lúc client gọi /app/chat.addUser/{roomId}) để tự động phát thông báo LEAVE tới phòng chat
- * và cập nhật trạng thái Offline cho nhân viên hỗ trợ.
+ * Khi khách hàng đóng tab trình duyệt, nhấn "Kết thúc" hoặc mất kết nối:
+ * 1. Cập nhật trạng thái phòng thành CLOSED và lưu thông báo LEAVE vào lịch sử.
+ * 2. Broadcast thông báo LEAVE vào đúng phòng "/topic/room/{roomId}".
+ * 3. Broadcast cập nhật phòng lên "/topic/support/rooms" để cột trái của nhân viên chuyển sang "Đã rời".
  */
 @Component
 public class WebSocketEventListener {
 
     private static final Logger log = LoggerFactory.getLogger(WebSocketEventListener.class);
+    private static final String SUPPORT_ROOMS_TOPIC = "/topic/support/rooms";
 
     private final SimpMessageSendingOperations messagingTemplate;
     private final ChatRoomService chatRoomService;
@@ -56,12 +57,12 @@ public class WebSocketEventListener {
 
         ChatRoomService.LeaveResult leaveResult = chatRoomService.handleUserLeave(roomId, username, role);
 
-        // 1. Broadcast thông báo LEAVE vào đúng phòng chat để bên còn lại nhìn thấy ngay
+        // 1. Broadcast thông báo LEAVE vào đúng phòng chat
         messagingTemplate.convertAndSend("/topic/room/" + roomId, leaveResult.leaveMessage());
 
-        // 2. Gửi cập nhật trạng thái phòng (online/offline, tin nhắn cuối) cho trang nhân viên hỗ trợ
+        // 2. Gửi cập nhật trạng thái phòng (CLOSED nếu khách rời) lên kênh chung /topic/support/rooms
         if (leaveResult.roomSummary() != null) {
-            messagingTemplate.convertAndSend("/topic/support/notifications", leaveResult.roomSummary());
+            messagingTemplate.convertAndSend(SUPPORT_ROOMS_TOPIC, leaveResult.roomSummary());
         }
     }
 

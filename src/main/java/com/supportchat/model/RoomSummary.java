@@ -1,38 +1,38 @@
 package com.supportchat.model;
 
 /**
- * DTO tóm tắt thông tin một phòng chat để:
- * 1. Trả về qua REST API GET /api/rooms khi nhân viên mở trang /support.
- * 2. Broadcast qua kênh /topic/support/notifications để cập nhật danh sách khách hàng real-time.
+ * DTO thông báo cập nhật phòng chat được broadcast qua kênh "/topic/support/rooms"
+ * (và trả về từ POST /api/rooms/{roomId}/read) để cột danh sách bên trang /support
+ * cập nhật trạng thái WAITING/ACTIVE/CLOSED, tin nhắn gần nhất và badge chưa đọc theo thời gian thực.
  */
 public class RoomSummary {
 
     private String roomId;
     private String customerName;
-    private boolean online;
+    private RoomStatus status;
     private String lastMessage;
-    private String lastActivityTime;
-    private long lastActivityEpoch;
+    private String lastUpdated;
+    private long lastUpdatedEpoch;
     private int unreadCount;
 
     /** Loại sự kiện thông báo: NEW_ROOM, NEW_MESSAGE, USER_LEFT, ROOM_UPDATED */
     private String eventType;
 
-    /** Tin nhắn mới nhất liên quan đến sự kiện (có thể null khi chỉ nạp danh sách ban đầu) */
+    /** Tin nhắn mới nhất liên quan đến sự kiện (có thể null) */
     private ChatMessage latestMessage;
 
     public RoomSummary() {
     }
 
-    public RoomSummary(String roomId, String customerName, boolean online,
-                       String lastMessage, String lastActivityTime, long lastActivityEpoch,
+    public RoomSummary(String roomId, String customerName, RoomStatus status,
+                       String lastMessage, String lastUpdated, long lastUpdatedEpoch,
                        int unreadCount, String eventType, ChatMessage latestMessage) {
         this.roomId = roomId;
         this.customerName = customerName;
-        this.online = online;
+        this.status = status;
         this.lastMessage = lastMessage;
-        this.lastActivityTime = lastActivityTime;
-        this.lastActivityEpoch = lastActivityEpoch;
+        this.lastUpdated = lastUpdated;
+        this.lastUpdatedEpoch = lastUpdatedEpoch;
         this.unreadCount = unreadCount;
         this.eventType = eventType;
         this.latestMessage = latestMessage;
@@ -42,10 +42,10 @@ public class RoomSummary {
         return new RoomSummary(
                 room.getRoomId(),
                 room.getCustomerName(),
-                room.isOnline(),
+                room.getStatus(),
                 room.getLastMessage(),
-                room.getLastActivityTime(),
-                room.getLastActivityEpoch(),
+                room.getLastUpdated(),
+                room.getLastUpdatedEpoch(),
                 room.getUnreadCount(),
                 eventType,
                 latestMessage
@@ -68,12 +68,12 @@ public class RoomSummary {
         this.customerName = customerName;
     }
 
-    public boolean isOnline() {
-        return online;
+    public RoomStatus getStatus() {
+        return status;
     }
 
-    public void setOnline(boolean online) {
-        this.online = online;
+    public void setStatus(RoomStatus status) {
+        this.status = status;
     }
 
     public String getLastMessage() {
@@ -84,20 +84,20 @@ public class RoomSummary {
         this.lastMessage = lastMessage;
     }
 
-    public String getLastActivityTime() {
-        return lastActivityTime;
+    public String getLastUpdated() {
+        return lastUpdated;
     }
 
-    public void setLastActivityTime(String lastActivityTime) {
-        this.lastActivityTime = lastActivityTime;
+    public void setLastUpdated(String lastUpdated) {
+        this.lastUpdated = lastUpdated;
     }
 
-    public long getLastActivityEpoch() {
-        return lastActivityEpoch;
+    public long getLastUpdatedEpoch() {
+        return lastUpdatedEpoch;
     }
 
-    public void setLastActivityEpoch(long lastActivityEpoch) {
-        this.lastActivityEpoch = lastActivityEpoch;
+    public void setLastUpdatedEpoch(long lastUpdatedEpoch) {
+        this.lastUpdatedEpoch = lastUpdatedEpoch;
     }
 
     public int getUnreadCount() {
