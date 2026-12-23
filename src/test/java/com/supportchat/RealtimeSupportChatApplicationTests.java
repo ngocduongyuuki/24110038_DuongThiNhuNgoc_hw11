@@ -41,9 +41,10 @@ class RealtimeSupportChatApplicationTests {
     void landingPageShouldReturnOk() {
         ResponseEntity<String> rootResp = restTemplate.getForEntity("/", String.class);
         assertThat(rootResp.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(rootResp.getBody()).contains("Vào với tư cách Khách hàng");
-        assertThat(rootResp.getBody()).contains("Vào trang Nhân viên hỗ trợ");
-        assertThat(rootResp.getBody()).contains("Mở 2 tab trình duyệt khác nhau");
+        assertThat(rootResp.getBody()).contains("YUMORSKY");
+        assertThat(rootResp.getBody()).contains("Sẵn sàng cho chuyến bay của bạn?");
+        assertThat(rootResp.getBody()).contains("Tư vấn khách hàng");
+        assertThat(rootResp.getBody()).contains("Nhân viên hỗ trợ");
         assertThat(rootResp.getBody()).contains("Dương Thị Như Ngọc");
     }
 
@@ -51,7 +52,7 @@ class RealtimeSupportChatApplicationTests {
     void customerPagesShouldReturnOk() {
         ResponseEntity<String> customerResp = restTemplate.getForEntity("/customer", String.class);
         assertThat(customerResp.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(customerResp.getBody()).contains("SupportDesk Live Chat");
+        assertThat(customerResp.getBody()).contains("YUMORSKY");
         assertThat(customerResp.getBody()).contains("customer-chat.js");
     }
 
@@ -59,12 +60,13 @@ class RealtimeSupportChatApplicationTests {
     void supportPagesShouldReturnOk() {
         ResponseEntity<String> supportResp = restTemplate.getForEntity("/support", String.class);
         assertThat(supportResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(supportResp.getBody()).contains("Trung tâm Hỗ trợ Bay");
         assertThat(supportResp.getBody()).contains("support-chat.js");
         assertThat(supportResp.getBody()).contains("/topic/support/rooms");
 
         ResponseEntity<String> adminResp = restTemplate.getForEntity("/admin", String.class);
         assertThat(adminResp.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(adminResp.getBody()).contains("Khách hàng");
+        assertThat(adminResp.getBody()).contains("Trung tâm Hỗ trợ Bay");
     }
 
     @Test

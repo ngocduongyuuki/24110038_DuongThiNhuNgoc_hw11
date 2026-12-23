@@ -1,24 +1,23 @@
-# Real-time Customer Support Chat (Spring Boot + WebSocket STOMP & SockJS)
+# YUMORSKY — Real-time Customer Support Chat
 
 > **Bài tập môn Lập trình Web**  
-> **Đề tài:** Xây dựng chức năng Chat hỗ trợ khách hàng thời gian thực (Real-time Customer Support Chat) sử dụng WebSocket (STOMP + SockJS) và Spring Boot.  
-> **Sinh viên thực hiện:** Dương Thị Như Ngọc  
-> **MSSV:** 24110038
+> **Chủ đề:** Tư vấn Du lịch Hàng không (YUMORSKY — Airline Travel Support) thời gian thực bằng Spring Boot WebSocket (STOMP + SockJS).  
+> **Sinh viên thực hiện:** Dương Thị Như Ngọc — **MSSV:** 24110038
 
 ---
 
 ## 1. Giới thiệu & Công nghệ sử dụng
 
-Dự án mô phỏng hệ thống chăm sóc khách hàng trực tuyến cho phép nhiều khách hàng cùng mở phiên chat hỗ trợ riêng biệt (phân tách theo `roomId`) và trao đổi tin nhắn **hai chiều theo thời gian thực** với nhân viên hỗ trợ mà không cần tải lại trang.
+**YUMORSKY** cho phép **1 nhân viên hỗ trợ đồng thời nhiều hành khách** trên các phòng chat tách biệt (`roomId`) theo thời gian thực: hỗ trợ vé máy bay, hành lý, đổi lịch bay 24/7, tự động đồng bộ khách vào trước qua REST API và giữ nguyên lịch sử khi chuyển phòng.
 
 | Thành phần | Công nghệ / Thư viện |
 |---|---|
 | Ngôn ngữ & Build | Java 17+, Maven |
-| Framework Backend | Spring Boot 3.5.16 (`spring-boot-starter-web`, `spring-boot-starter-websocket`, `spring-boot-starter-thymeleaf`) |
-| Giao thức Real-time | WebSocket, STOMP, SockJS |
-| Lưu trữ tạm thời | In-Memory (`ConcurrentHashMap` + `CopyOnWriteArrayList`) — chạy ngay không cần cấu hình Database |
-| Giao diện Frontend | Thymeleaf, Bootstrap 5.3.3, Bootstrap Icons 1.11.3, CSS hiện đại |
-| Thư viện Client JS | `sockjs-client@1.6.1`, `stompjs@2.3.3` (nhúng qua CDN jsDelivr) |
+| Backend | Spring Boot 3.5.16 (`web`, `websocket`, `thymeleaf`) |
+| Giao tiếp Real-time | WebSocket, STOMP, SockJS |
+| Lưu trữ In-Memory | `ConcurrentHashMap` (`rooms` & `roomMessages`) — chạy ngay không cần DB |
+| Frontend | Thymeleaf, Bootstrap 5.3.3, Bootstrap Icons, Google Font `Be Vietnam Pro` |
+| Client JS (CDN) | `sockjs-client@1.6.1`, `stompjs@2.3.3` |
 
 ---
 
@@ -29,88 +28,66 @@ Dự án mô phỏng hệ thống chăm sóc khách hàng trực tuyến cho ph�
 ├── pom.xml
 ├── .gitignore
 ├── README.md
+├── HUONG_DAN_TEST.md                                # Kịch bản test chi tiết 1-1 & đa phòng
+├── docs/                                            # Thư mục chứa ảnh chụp giao diện cho README
 └── src/
     ├── main/
     │   ├── java/com/supportchat/
-    │   │   ├── RealtimeSupportChatApplication.java   # Class khởi chạy ứng dụng
+    │   │   ├── RealtimeSupportChatApplication.java  # Entry point Spring Boot
     │   │   ├── config/
-    │   │   │   ├── WebSocketConfig.java              # Cấu hình endpoint /ws, SockJS & Broker
-    │   │   │   └── WebSocketEventListener.java       # Xử lý SessionDisconnectEvent (tự gửi LEAVE)
-    │   │   ├── controller/                           # Tầng Presentation / Controller
-    │   │   │   ├── PageController.java               # Điều hướng /, /customer, /support, /admin
-    │   │   │   ├── ChatController.java               # WebSocket @MessageMapping (/topic/room & /topic/support/rooms)
-    │   │   │   └── ChatRestController.java           # REST API đồng bộ (/api/rooms, /messages, /read)
-    │   │   ├── service/                              # Tầng Business Logic + Lưu trữ In-Memory thread-safe
-    │   │   │   └── ChatRoomService.java              # ConcurrentHashMap rooms & roomMessages, WAITING/ACTIVE/CLOSED
-    │   │   └── model/                                # Các lớp Model & DTO
-    │   │       ├── MessageType.java                  # Enum: CHAT, JOIN, LEAVE
-    │   │       ├── SenderRole.java                   # Enum: CUSTOMER, SUPPORT
-    │   │       ├── RoomStatus.java                   # Enum: WAITING, ACTIVE, CLOSED
-    │   │       ├── ChatMessage.java                  # Đối tượng tin nhắn gửi qua STOMP
-    │   │       ├── ChatRoom.java                     # Thông tin & trạng thái 1 phòng chat
-    │   │       └── RoomSummary.java                  # DTO cập nhật phòng trên /topic/support/rooms
+    │   │   │   ├── WebSocketConfig.java             # Endpoint /ws + SockJS, broker /topic, /queue, prefix /app
+    │   │   │   └── WebSocketEventListener.java      # Bắt SessionDisconnectEvent -> gửi LEAVE & đặt CLOSED
+    │   │   ├── controller/
+    │   │   │   ├── PageController.java              # Điều hướng /, /customer, /support, /admin
+    │   │   │   ├── ChatController.java              # @MessageMapping (/topic/room & /topic/support/rooms)
+    │   │   │   └── ChatRestController.java          # REST API đồng bộ (/api/rooms, /messages, /read)
+    │   │   ├── service/
+    │   │   │   └── ChatRoomService.java             # Quản lý phòng & lịch sử in-memory (ConcurrentHashMap)
+    │   │   └── model/
+    │   │       ├── MessageType.java                 # Enum: CHAT, JOIN, LEAVE
+    │   │       ├── SenderRole.java                  # Enum: CUSTOMER, SUPPORT
+    │   │       ├── RoomStatus.java                  # Enum: WAITING, ACTIVE, CLOSED
+    │   │       ├── ChatMessage.java                 # Model tin nhắn STOMP
+    │   │       ├── ChatRoom.java                    # Metadata & trạng thái 1 phòng chat
+    │   │       └── RoomSummary.java                 # DTO broadcast lên /topic/support/rooms
     │   └── resources/
     │       ├── application.properties
     │       ├── static/
-    │       │   ├── css/chat.css                      # Giao diện tone xanh dương, responsive
+    │       │   ├── css/chat.css                     # Giao diện YUMORSKY (4 màu thương hiệu, responsive)
+    │       │   ├── images/hero-airplane.png         # Ảnh bìa máy bay (tùy chọn đặt vào đây)
     │       │   └── js/
-    │       │       ├── customer-chat.js              # Logic WebSocket phía Khách hàng
-    │       │       └── support-chat.js               # Logic WebSocket phía Nhân viên hỗ trợ
+    │       │       ├── customer-chat.js             # SockJS/STOMP phía Khách hàng (UUID + sessionStorage)
+    │       │       └── support-chat.js              # Đa phòng & đồng bộ REST/WS phía Nhân viên
     │       └── templates/
-    │           ├── customer.html                     # Trang Khách hàng (/, /customer)
-    │           └── support.html                      # Trang Nhân viên (/support, /admin)
-    └── test/
-        └── java/com/supportchat/
-            └── RealtimeSupportChatApplicationTests.java  # Kiểm thử tự động
+    │           ├── index.html                       # Trang chủ Split-screen 50/50 (/)
+    │           ├── customer.html                    # Màn hình nhập tên & widget chat (/customer)
+    │           └── support.html                     # Trung tâm Hỗ trợ Bay 100vh 2 cột (/support, /admin)
+    └── test/java/com/supportchat/
+        └── RealtimeSupportChatApplicationTests.java # Kiểm thử tự động (7/7 tests)
 ```
 
 ---
 
-## 3. Cơ chế hoạt động của WebSocket (Tài liệu ôn tập)
+## 3. Cơ chế hoạt động của WebSocket
 
-### 3.1. So sánh HTTP thông thường vs WebSocket
+### HTTP truyền thống vs WebSocket
 
-| Tiêu chí | HTTP truyền thống (Request-Response) | WebSocket (Full-duplex) |
+| Tiêu chí | HTTP (Request-Response) | WebSocket (Full-duplex) |
 |---|---|---|
-| Chiều giao tiếp | **1 chiều (Half-duplex):** Chỉ Client chủ động gửi request, Server trả response rồi đóng. | **2 chiều đồng thời (Full-duplex):** Cả Client và Server đều có thể chủ động đẩy dữ liệu bất cứ lúc nào. |
-| Vòng đời kết nối | Mở mới / đóng lại theo từng request (stateless). | Duy trì **1 kết nối TCP bền vững** cho suốt phiên làm việc. |
-| Độ trễ & băng thông | Header HTTP lớn lặp lại nhiều lần; nếu muốn real-time phải dùng *polling* tốn tài nguyên. | Frame dữ liệu rất nhẹ, độ trễ cực thấp (gần như tức thời). |
-| Ứng dụng phù hợp | Web tĩnh, REST API CRUD, biểu mẫu. | Chat real-time, thông báo tức thời, game online, bảng giá chứng khoán. |
+| Chiều giao tiếp | 1 chiều — Client gửi request, Server trả response. | 2 chiều đồng thời — cả hai chủ động đẩy dữ liệu. |
+| Kết nối | Stateless, mở/đóng theo từng request. | 1 kết nối TCP bền vững cho cả phiên. |
+| Độ trễ | Cao khi phải *polling* liên tục. | Rất thấp, truyền frame nhẹ theo thời gian thực. |
 
-### 3.2. Quy trình bắt tay (WebSocket Handshake)
-
-Kết nối WebSocket bắt đầu từ một yêu cầu **HTTP thông thường** có header yêu cầu nâng cấp giao thức (`Upgrade`):
-
-1. **Client gửi HTTP Upgrade Request:**
-   ```http
-   GET /ws HTTP/1.1
-   Host: localhost:8080
-   Upgrade: websocket
-   Connection: Upgrade
-   Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==
-   Sec-WebSocket-Version: 13
-   ```
-2. **Server xác nhận và trả về mã `101 Switching Protocols`:**
-   ```http
-   HTTP/1.1 101 Switching Protocols
-   Upgrade: websocket
-   Connection: Upgrade
-   Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=
-   ```
-3. Từ thời điểm này, kết nối HTTP được chuyển thành kênh **WebSocket (`ws://` hoặc `wss://` khi có TLS)** hai chiều chạy liên tục trên cùng kết nối TCP đó.
-
-### 3.3. Vai trò của STOMP và SockJS
-
-- **STOMP (Simple Text Oriented Messaging Protocol):**  
-  WebSocket thuần chỉ truyền dữ liệu dạng text/binary thô mà không định nghĩa "tin nhắn này gửi cho phòng nào" hay "ai đang lắng nghe". STOMP đóng vai trò giao thức lớp trên cung cấp mô hình **Publish / Subscribe** rõ ràng:
-  - Client gửi lên server qua prefix `/app` (ví dụ: `/app/chat.sendMessage/{roomId}`) -> Spring định tuyến vào `@MessageMapping`.
-  - Server broadcast/gửi về client qua prefix `/topic` (1-nhiều, ví dụ: `/topic/room/{roomId}`) và `/queue` (hỗ trợ kênh riêng 1-1 qua `/user`).
-- **SockJS:**  
-  Một số trình duyệt cũ hoặc mạng công ty/tường lửa/proxy có thể chặn kết nối `ws://`. Khi bật `.withSockJS()`, SockJS sẽ ưu tiên dùng WebSocket thuần trước; nếu không khả dụng sẽ tự động *fallback* sang các cơ chế tương thích HTTP (Streaming / Long Polling) để ứng dụng chat vẫn hoạt động mượt mà.
+### Quy trình Handshake & vai trò STOMP / SockJS
+1. **HTTP Upgrade Handshake:** Client gửi `GET /ws` kèm header `Upgrade: websocket` và `Connection: Upgrade` → Server xác nhận trả về `101 Switching Protocols`, nâng cấp kết nối lên `ws://` (hoặc `wss://`).
+2. **STOMP (Publish / Subscribe):** Định tuyến frame rõ ràng trên nền WebSocket:
+   - Prefix `/app`: client gửi lên `@MessageMapping` trên server (ví dụ: `/app/chat.sendMessage/{roomId}`).
+   - Prefix `/topic` (1-nhiều) và `/queue` (1-1): server broadcast/gửi về client qua Simple Message Broker.
+3. **SockJS:** Kích hoạt qua `.withSockJS()` — ưu tiên WebSocket thuần, tự động *fallback* sang HTTP Streaming / Long Polling nếu trình duyệt hoặc proxy chặn `ws://`.
 
 ---
 
-## 4. Sơ đồ luồng dữ liệu gửi/nhận tin nhắn
+## 4. Sơ đồ luồng dữ liệu
 
 ```mermaid
 sequenceDiagram
@@ -141,7 +118,7 @@ sequenceDiagram
     S->>R: Lưu roomMessages[roomId] & tăng unreadCount
     S->>B: Broadcast tin nhắn -> /topic/room/{roomId}
     S->>B: Broadcast NEW_MESSAGE -> /topic/support/rooms
-    B-->>C: Hiển thị tin nhắn bên phải (màu xanh)
+    B-->>C: Hiển thị tin nhắn bên phải (Night Bordeaux)
     B-->>A: Hiển thị tin nhắn bên trái / badge đỏ chưa đọc
 
     Note over C,A: Bước 4: Khách hàng đóng tab (LEAVE)
@@ -152,67 +129,37 @@ sequenceDiagram
     B-->>A: Chuyển badge sang "Đã rời" (xám)
 ```
 
-**Tóm tắt luồng văn bản:**
-1. Khách hàng gõ tin nhắn và nhấn **Gửi** trên giao diện `/customer`.
-2. `customer-chat.js` gọi `stompClient.send('/app/chat.sendMessage/{roomId}', ...)`.
-3. Do có tiền tố `/app`, Spring chuyển frame tới `@MessageMapping("/chat.sendMessage/{roomId}")` trong `ChatController`.
-4. `ChatController` gọi `ChatRoomService` để gán thời gian gửi (`HH:mm:ss`), cập nhật trạng thái phòng (`WAITING` / `ACTIVE` / `CLOSED`), tăng số tin chưa đọc (nếu khách gửi) và lưu vào `ConcurrentHashMap` (`rooms` & `roomMessages`).
-5. `SimpMessagingTemplate` đẩy dữ liệu qua 2 kênh tách biệt:
-   - `/topic/room/{roomId}` để chỉ đúng Khách hàng đó và Nhân viên đang mở phòng nhận tin.
-   - `/topic/support/rooms` để cột trái trang `/support` cập nhật real-time (đẩy khách vừa nhắn lên đầu, hiện badge trạng thái và badge đỏ chưa đọc).
+- `/topic/room/{roomId}`: kênh chat riêng 1-1 giữa đúng hành khách đó và nhân viên đang mở phòng.
+- `/topic/support/rooms`: kênh chung cập nhật danh sách phòng (`WAITING` / `ACTIVE` / `CLOSED`), tin nhắn gần nhất, thời gian và badge số tin chưa đọc.
 
 ---
 
-## 5. Hướng dẫn cài đặt & chạy dự án
+## 5. Hướng dẫn chạy & test nhanh
 
-### Yêu cầu môi trường
-- Đã cài đặt **JDK 17+** (khuyến nghị JDK 17, 21 hoặc 25).
-- Đã cài đặt **Apache Maven 3.8+**.
-- Có kết nối Internet để tải thư viện CDN (Bootstrap 5, SockJS, Stomp.js).
+### Khởi chạy
+```bash
+mvn spring-boot:run
+```
+*(Chạy kiểm thử tự động: `mvn test`)*
 
-### Các bước chạy
-1. Mở terminal (PowerShell / Command Prompt) tại thư mục gốc của dự án:
-   ```bash
-   cd 24110038_DuongThiNhuNgoc_hw11
-   ```
-2. Chạy ứng dụng bằng lệnh Maven:
-   ```bash
-   mvn spring-boot:run
-   ```
-3. Đợi console hiển thị dòng `Started RealtimeSupportChatApplication` (mặc định chạy ở cổng `8080`).
+### Các URL chính
+- **Trang chủ:** [http://localhost:8080/](http://localhost:8080/)
+- **Khách hàng:** [http://localhost:8080/customer](http://localhost:8080/customer)
+- **Nhân viên hỗ trợ:** [http://localhost:8080/support](http://localhost:8080/support) (hoặc `/admin`)
 
-### Các URL kiểm thử
-- **Trang chủ điều hướng nhanh:** [http://localhost:8080/](http://localhost:8080/) (chọn nhanh Khách hàng hoặc Nhân viên hỗ trợ)
-- **Trang Khách hàng:** [http://localhost:8080/customer](http://localhost:8080/customer)
-- **Trang Nhân viên hỗ trợ:** [http://localhost:8080/support](http://localhost:8080/support) (hoặc [http://localhost:8080/admin](http://localhost:8080/admin))
+### Test nhanh đa phòng (3 tab)
+1. Mở **Tab 1 (`/customer`)** nhập `Khách A` và gửi 1 tin nhắn.
+2. Mở **Tab 2 (`/customer`)** nhập `Khách B` và gửi 2 tin nhắn (mỗi tab tự sinh `roomId` riêng bằng UUID + `sessionStorage`).
+3. Mở **Tab 3 (`/support`)** sau cùng: thấy ngay đủ cả **Khách A** (badge `1`) và **Khách B** (badge `2`, nằm trên). Chuyển qua lại giữa 2 phòng vẫn giữ đủ lịch sử và cập nhật trạng thái `Đang chờ` → `Đang hỗ trợ` → `Đã rời` khi đóng tab khách.
+
+Xem hướng dẫn chi tiết từng bước tại [HUONG_DAN_TEST.md](HUONG_DAN_TEST.md).
 
 ---
 
-## 6. Kịch bản kiểm thử nhanh trên 2 tab trình duyệt
+## 6. Hình ảnh giao diện ứng dụng
 
-Xem hướng dẫn chi tiết từng bước (chat 1-1, mở 2 khách hàng cùng lúc, kiểm tra sự kiện rời phòng & xử lý sự cố) tại file [HUONG_DAN_TEST.md](HUONG_DAN_TEST.md).
+![Trang chủ / Đăng nhập YUMORSKY](docs/home.png)
 
-1. Mở **Trang chủ** `http://localhost:8080/`, sau đó mở **Tab 1** (`/support`) và **Tab 2** (`/customer`).
-2. Trên **Tab 2 (`/customer`)**: nhập tên (hoặc bấm nút ngẫu nhiên), chọn chủ đề (tùy chọn) rồi nhấn **Bắt đầu phiên chat hỗ trợ**.
-3. Quay lại **Tab 1 (`/support`)**: thấy ngay khách hàng mới xuất hiện ở cột trái với chấm xanh **Online** và badge **"Mới"** / **badge đỏ** số tin chưa đọc.
-4. Click chọn khách hàng ở cột trái → badge tự động xóa, tải đầy đủ lịch sử tin nhắn cũ → gửi trả lời (hoặc dùng nút gợi ý trả lời nhanh) → tin nhắn hiển thị tức thời bên **Tab 2 (`/customer`)**.
-5. Mở thêm **Tab 3 (`/customer`)** với tên khách hàng khác để kiểm chứng hệ thống tách phòng (`roomId`) độc lập và giữ lịch sử khi chuyển qua lại giữa nhiều khách hàng.
-6. Đóng **Tab 2** → bên `/support` sẽ tự động nhận thông báo `LEAVE` và chuyển trạng thái khách sang **Offline**.
+![Giao diện Khách hàng YUMORSKY](docs/customer-chat.png)
 
----
-
-## 7. Hướng dẫn tạo Repository và Push code lên GitHub
-
-Dự án đã kèm sẵn file `.gitignore` chuẩn Java/Maven/IDE (loại trừ `target/`, `.idea/`, `.vscode/`, `*.class`, `*.log`, v.v. để repo sạch sẽ).
-
-1. Đăng nhập GitHub và nhấn **New repository** (ví dụ đặt tên: `24110038-realtime-support-chat-websocket`). Không cần tick khởi tạo `README` hay `.gitignore` vì đã có sẵn.
-2. Tại thư mục gốc của dự án, chạy lần lượt các lệnh:
-   ```bash
-   git init
-   git add .
-   git commit -m "feat: build real-time customer support chat with Spring Boot WebSocket STOMP and SockJS"
-   git branch -M main
-   git remote add origin https://github.com/<ten-tai-khoan-github>/24110038-realtime-support-chat-websocket.git
-   git push -u origin main
-   ```
-3. Kiểm tra lại trên GitHub: đảm bảo không có thư mục `target/` và file `README.md` hiển thị đẹp kèm sơ đồ Mermaid.
+![Giao diện Nhân viên hỗ trợ YUMORSKY](docs/support-dashboard.png)

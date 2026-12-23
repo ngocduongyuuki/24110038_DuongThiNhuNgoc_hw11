@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SupportDesk Live Chat | Trang chủ điều hướng</title>
+    <title>YUMORSKY | Tư vấn Du lịch Hàng không 24/7</title>
 
-    <!-- Google Font: Inter -->
+    <!-- Google Font: Be Vietnam Pro (tối ưu tiếng Việt) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Bootstrap 5.3.3 & Bootstrap Icons qua CDN -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
@@ -17,97 +17,290 @@
 </head>
 <body>
 
-<!-- Thanh điều hướng phía trên -->
-<nav class="app-navbar">
-    <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2">
-        <a class="app-brand" th:href="@{/}">
-            <span class="brand-icon"><i class="bi bi-chat-dots-fill"></i></span>
-            <span>SupportDesk Live Chat</span>
-        </a>
-        <span class="status-pill">
-            <i class="bi bi-lightning-charge-fill text-warning"></i>
-            <span>WebSocket &bull; STOMP &bull; SockJS</span>
-        </span>
-    </div>
-</nav>
+<!-- Bố cục Split-screen 50/50 phong cách Hàng không -->
+<main class="split-screen">
 
-<!-- Trang chủ điều hướng nhanh -->
-<main class="container flex-grow-1 d-flex align-items-center justify-content-center py-4">
-    <div class="landing-card">
-        <div class="landing-header text-center">
-            <div class="landing-icon">
-                <i class="bi bi-chat-square-heart-fill"></i>
-            </div>
-            <h1 class="h3 fw-bold mb-2">Hệ thống Chat Hỗ trợ Khách hàng Thời gian thực</h1>
-            <p class="mb-0 opacity-75">
-                Bài tập môn Lập trình Web &bull; Spring Boot WebSocket (STOMP + SockJS)
+    <!-- BÊN TRÁI: Nền mây xanh Deep Sky + máy bay phản lực trắng 4 động cơ vươn qua đường cong kem -->
+    <section class="split-hero" aria-label="YUMORSKY Airline Hero">
+        <!-- Lớp nền cắt gọn trong nửa trái (tự ưu tiên ảnh /images/hero-airplane.png nếu có) -->
+        <div class="split-hero-bg">
+            <img th:src="@{/images/hero-airplane.png}"
+                 alt="Máy bay YUMORSKY"
+                 class="split-hero-img"
+                 onload="this.closest('.split-hero').classList.add('has-hero-photo')"
+                 onerror="this.style.display='none'">
+
+            <!-- Lớp mây trắng/xanh nhạt & đường bay nét đứt -->
+            <svg class="hero-sky-art" viewBox="0 0 800 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <defs>
+                    <linearGradient id="idxCloudBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#80AEE8" stop-opacity="0.46"/>
+                        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+                    </linearGradient>
+                    <linearGradient id="idxCloudLight" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34"/>
+                        <stop offset="100%" stop-color="#80AEE8" stop-opacity="0.12"/>
+                    </linearGradient>
+                </defs>
+
+                <!-- Đường bay nét đứt uốn lượn -->
+                <path d="M-40,650 C140,560 210,360 440,390 C610,412 690,260 850,190"
+                      fill="none" stroke="#FFFFFF" stroke-opacity="0.52" stroke-width="2.5"
+                      stroke-dasharray="9 10" stroke-linecap="round"/>
+                <path d="M20,200 C180,290 360,210 560,290 C680,338 760,310 850,275"
+                      fill="none" stroke="#80AEE8" stroke-opacity="0.65" stroke-width="2"
+                      stroke-dasharray="6 10" stroke-linecap="round"/>
+                <circle cx="155" cy="542" r="5" fill="#F7F2E0" fill-opacity="0.85"/>
+                <circle cx="440" cy="390" r="6" fill="#80AEE8"/>
+                <circle cx="440" cy="390" r="12" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1.5"/>
+
+                <!-- Mây nền tầng trên -->
+                <g fill="url(#idxCloudBlue)">
+                    <ellipse cx="140" cy="145" rx="135" ry="48"/>
+                    <ellipse cx="220" cy="128" rx="88" ry="42"/>
+                    <ellipse cx="640" cy="175" rx="165" ry="52"/>
+                    <ellipse cx="565" cy="155" rx="95" ry="42"/>
+                </g>
+
+                <!-- Mây nền tầng giữa & dưới -->
+                <g fill="url(#idxCloudLight)">
+                    <ellipse cx="95" cy="380" rx="125" ry="44"/>
+                    <ellipse cx="190" cy="395" rx="95" ry="38"/>
+                    <ellipse cx="575" cy="595" rx="180" ry="60"/>
+                    <ellipse cx="470" cy="615" rx="120" ry="48"/>
+                    <ellipse cx="180" cy="765" rx="220" ry="72"/>
+                    <ellipse cx="360" cy="795" rx="165" ry="58"/>
+                    <ellipse cx="655" cy="770" rx="190" ry="68"/>
+                </g>
+
+                <!-- Cụm mây sáng nổi nhẹ góc dưới -->
+                <g fill="#F7F2E0" fill-opacity="0.16">
+                    <ellipse cx="75" cy="845" rx="190" ry="68"/>
+                    <ellipse cx="305" cy="865" rx="155" ry="56"/>
+                    <ellipse cx="545" cy="850" rx="205" ry="74"/>
+                </g>
+            </svg>
+
+            <div class="split-hero-overlay" aria-hidden="true"></div>
+
+            <!-- Đường cong phân tách mềm màu Ivory Mist sang nửa phải (Desktop) -->
+            <svg class="hero-curve-desktop" viewBox="0 0 100 1000" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M100,0 L100,1000 L22,1000 C-14,735 84,350 22,0 Z" fill="#F7F2E0"></path>
+            </svg>
+
+            <!-- Đường cong ngang (Mobile / Tablet) -->
+            <svg class="hero-curve-mobile" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0,100 L1000,100 L1000,26 C720,92 280,-10 0,48 Z" fill="#F7F2E0"></path>
+            </svg>
+        </div>
+
+        <!-- Logo thương hiệu góc trên trái -->
+        <div class="split-hero-top">
+            <a class="yumorsky-brand" th:href="@{/}">
+                <span class="yumorsky-brand-icon"><i class="bi bi-airplane-engines-fill"></i></span>
+                <span>
+                    YUMORSKY
+                    <span class="yumorsky-brand-sub">AIRLINE SUPPORT 24/7</span>
+                </span>
+            </a>
+        </div>
+
+        <!-- Máy bay phản lực trắng 4 động cơ lớn, hướng trái, đuôi vươn sang mảng kem #F7F2E0 -->
+        <div class="hero-aircraft-wrap" aria-hidden="true">
+            <svg class="hero-aircraft-svg" viewBox="0 0 760 360" fill="none">
+                <defs>
+                    <linearGradient id="idxBodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#FFFFFF"/>
+                        <stop offset="56%" stop-color="#F8F6F0"/>
+                        <stop offset="100%" stop-color="#D9E4F2"/>
+                    </linearGradient>
+                    <linearGradient id="idxWingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#FFFFFF"/>
+                        <stop offset="65%" stop-color="#EDF2FA"/>
+                        <stop offset="100%" stop-color="#C6D7EC"/>
+                    </linearGradient>
+                    <linearGradient id="idxEngGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#FFFFFF"/>
+                        <stop offset="100%" stop-color="#B9CDE6"/>
+                    </linearGradient>
+                    <linearGradient id="idxContrail" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.58"/>
+                        <stop offset="58%" stop-color="#80AEE8" stop-opacity="0.32"/>
+                        <stop offset="100%" stop-color="#80AEE8" stop-opacity="0"/>
+                    </linearGradient>
+                </defs>
+
+                <!-- Vệt khói / vệt mây kéo từ 4 động cơ và đuôi sang phải -->
+                <path d="M352,102 L755,102 L755,112 L352,110 Z" fill="url(#idxContrail)"/>
+                <path d="M404,70 L755,70 L755,78 L404,77 Z" fill="url(#idxContrail)"/>
+                <path d="M352,252 L755,252 L755,262 L352,260 Z" fill="url(#idxContrail)"/>
+                <path d="M404,284 L755,284 L755,292 L404,291 Z" fill="url(#idxContrail)"/>
+
+                <!-- Đường bay nét đứt phụ phía sau đuôi trên nền kem -->
+                <path d="M620,181 C670,181 710,175 752,162"
+                      stroke="#80AEE8" stroke-opacity="0.7" stroke-width="2"
+                      stroke-dasharray="6 7" stroke-linecap="round"/>
+
+                <!-- Cánh trên (swept wing) -->
+                <path d="M276,158 L412,26 C420,19 434,20 442,27 L446,32 L364,158 Z"
+                      fill="url(#idxWingGrad)" stroke="#C3D3E8" stroke-width="1"/>
+                <!-- Winglet & đường nhấn bordeaux cánh trên -->
+                <path d="M412,26 L444,18 L446,32 Z" fill="#5B0015"/>
+                <path d="M294,154 L416,38 L424,42 L310,154 Z" fill="#80AEE8" fill-opacity="0.45"/>
+
+                <!-- Cánh dưới (swept wing) -->
+                <path d="M276,204 L412,336 C420,343 434,342 442,335 L446,330 L364,204 Z"
+                      fill="url(#idxWingGrad)" stroke="#C3D3E8" stroke-width="1"/>
+                <!-- Winglet & đường nhấn bordeaux cánh dưới -->
+                <path d="M412,336 L444,344 L446,330 Z" fill="#5B0015"/>
+                <path d="M294,208 L416,324 L424,320 L310,208 Z" fill="#80AEE8" fill-opacity="0.45"/>
+
+                <!-- 4 Động cơ phản lực (2 trên mỗi cánh) -->
+                <!-- Động cơ trên trong -->
+                <g>
+                    <rect x="314" y="96" width="46" height="19" rx="9" fill="url(#idxEngGrad)" stroke="#B6C9E0" stroke-width="1"/>
+                    <ellipse cx="315" cy="105.5" rx="4" ry="8.5" fill="#003865"/>
+                    <rect x="352" y="100" width="9" height="11" rx="3" fill="#64748B"/>
+                </g>
+                <!-- Động cơ trên ngoài -->
+                <g>
+                    <rect x="366" y="64" width="42" height="17" rx="8" fill="url(#idxEngGrad)" stroke="#B6C9E0" stroke-width="1"/>
+                    <ellipse cx="367" cy="72.5" rx="3.5" ry="7.5" fill="#003865"/>
+                    <rect x="401" y="68" width="8" height="9" rx="2.5" fill="#64748B"/>
+                </g>
+                <!-- Động cơ dưới trong -->
+                <g>
+                    <rect x="314" y="247" width="46" height="19" rx="9" fill="url(#idxEngGrad)" stroke="#B6C9E0" stroke-width="1"/>
+                    <ellipse cx="315" cy="256.5" rx="4" ry="8.5" fill="#003865"/>
+                    <rect x="352" y="251" width="9" height="11" rx="3" fill="#64748B"/>
+                </g>
+                <!-- Động cơ dưới ngoài -->
+                <g>
+                    <rect x="366" y="281" width="42" height="17" rx="8" fill="url(#idxEngGrad)" stroke="#B6C9E0" stroke-width="1"/>
+                    <ellipse cx="367" cy="289.5" rx="3.5" ry="7.5" fill="#003865"/>
+                    <rect x="401" y="285" width="8" height="9" rx="2.5" fill="#64748B"/>
+                </g>
+
+                <!-- Cánh đuôi ngang (horizontal stabilizers) vươn sang nền kem #F7F2E0 -->
+                <path d="M560,170 L664,104 C672,99 682,102 686,109 L630,174 Z"
+                      fill="url(#idxWingGrad)" stroke="#C3D3E8" stroke-width="1"/>
+                <path d="M560,192 L664,258 C672,263 682,260 686,253 L630,188 Z"
+                      fill="url(#idxWingGrad)" stroke="#C3D3E8" stroke-width="1"/>
+
+                <!-- Thân máy bay chính (fuselage) hướng sang trái -->
+                <path d="M52,181 C52,163 108,148 188,148 L508,148 C572,148 630,162 676,177 L682,181 L676,185 C630,200 572,214 508,214 L188,214 C108,214 52,199 52,181 Z"
+                      fill="url(#idxBodyGrad)" stroke="#CBD8EA" stroke-width="1.2"/>
+
+                <!-- Mũi chóp & vệt livery YUMORSKY tinh tế dọc thân -->
+                <path d="M62,181 C62,175 74,171 84,171 L84,191 C74,191 62,187 62,181 Z" fill="#E6EDF7"/>
+                <path d="M126,186 L556,186 C598,186 636,183 662,180 L662,183 C634,188 598,192 556,192 L126,192 Z"
+                      fill="#5B0015" fill-opacity="0.88"/>
+                <path d="M126,194 L548,194 C584,194 618,191 644,188 L644,190 C618,195 584,198 548,198 L126,198 Z"
+                      fill="#80AEE8" fill-opacity="0.85"/>
+
+                <!-- Kính buồng lái -->
+                <path d="M108,167 C118,162 134,160 144,162 L140,174 C128,175 114,174 108,167 Z" fill="#003865"/>
+                <path d="M108,195 C118,200 134,202 144,200 L140,188 C128,187 114,188 108,195 Z" fill="#003865"/>
+                <path d="M98,174 C104,170 112,170 116,174 L116,188 C112,192 104,192 98,188 Z" fill="#004E89"/>
+
+                <!-- Dãy cửa sổ khoang hành khách -->
+                <g fill="#004E89" fill-opacity="0.65">
+                    <rect x="172" y="160" width="7" height="4" rx="2"/>
+                    <rect x="186" y="160" width="7" height="4" rx="2"/>
+                    <rect x="200" y="160" width="7" height="4" rx="2"/>
+                    <rect x="214" y="160" width="7" height="4" rx="2"/>
+                    <rect x="228" y="160" width="7" height="4" rx="2"/>
+                    <rect x="242" y="160" width="7" height="4" rx="2"/>
+                    <rect x="256" y="160" width="7" height="4" rx="2"/>
+                    <rect x="270" y="160" width="7" height="4" rx="2"/>
+                    <rect x="404" y="160" width="7" height="4" rx="2"/>
+                    <rect x="418" y="160" width="7" height="4" rx="2"/>
+                    <rect x="432" y="160" width="7" height="4" rx="2"/>
+                    <rect x="446" y="160" width="7" height="4" rx="2"/>
+                    <rect x="460" y="160" width="7" height="4" rx="2"/>
+                    <rect x="474" y="160" width="7" height="4" rx="2"/>
+                    <rect x="488" y="160" width="7" height="4" rx="2"/>
+                    <rect x="502" y="160" width="7" height="4" rx="2"/>
+                    <rect x="516" y="160" width="7" height="4" rx="2"/>
+                    <rect x="530" y="160" width="7" height="4" rx="2"/>
+                </g>
+
+                <!-- Sống đuôi đứng (vertical stabilizer) vươn mạnh sang nền kem #F7F2E0 -->
+                <path d="M538,181 L684,181 C696,181 704,179 704,181 C704,183 696,185 684,185 L538,185 Z"
+                      fill="#004E89"/>
+                <path d="M546,177 L682,179 C676,173 668,169 656,169 L562,175 Z"
+                      fill="#5B0015"/>
+            </svg>
+        </div>
+
+        <!-- Thông điệp nhỏ góc dưới trái -->
+        <div class="split-hero-bottom">
+            <span class="hero-caption-chip">
+                <i class="bi bi-broadcast"></i> Kết nối trực tiếp WebSocket
+            </span>
+            <h2 class="hero-caption-title">Đồng hành trên mọi hành trình bay của bạn</h2>
+            <p class="hero-caption-desc">
+                Tư vấn đặt vé, hành lý ký gửi, làm thủ tục và đổi lịch bay nhanh chóng theo thời gian thực.
             </p>
         </div>
+    </section>
 
-        <div class="p-4">
-            <!-- Hướng dẫn ngắn gọn ngay trên màn hình -->
-            <div class="landing-tip d-flex align-items-start gap-2 mb-4" role="alert">
-                <i class="bi bi-info-circle-fill text-primary fs-5 mt-1 flex-shrink-0"></i>
+    <!-- BÊN PHẢI: Nội dung điều hướng nhanh trên nền Ivory Mist -->
+    <section class="split-content">
+        <div class="split-panel">
+            <span class="eyebrow-badge">
+                <i class="bi bi-stars"></i> Trung tâm Tư vấn Du lịch Hàng không
+            </span>
+
+            <h1 class="hero-heading">Sẵn sàng cho chuyến bay của bạn?</h1>
+
+            <p class="hero-lead">
+                Đội ngũ tư vấn YUMORSKY luôn trực tuyến 24/7 để hỗ trợ vé máy bay, quy định hành lý,
+                chọn chỗ ngồi và đổi lịch bay ngay tức thì.
+            </p>
+
+            <div class="service-highlights">
+                <span class="service-chip"><i class="bi bi-ticket-perforated-fill"></i> Vé máy bay</span>
+                <span class="service-chip"><i class="bi bi-luggage-fill"></i> Hành lý</span>
+                <span class="service-chip"><i class="bi bi-calendar2-check-fill"></i> Đổi lịch bay 24/7</span>
+            </div>
+
+            <!-- 2 nút hành động chính / phụ rõ ràng -->
+            <div class="d-grid gap-2 mb-3">
+                <a th:href="@{/customer}" class="btn btn-bordeaux btn-lg rounded-pill py-3">
+                    <i class="bi bi-airplane-fill me-2"></i>Tư vấn khách hàng
+                </a>
+                <a th:href="@{/support}" class="btn btn-outline-sky btn-lg rounded-pill py-3">
+                    <i class="bi bi-headset me-2"></i>Nhân viên hỗ trợ
+                </a>
+            </div>
+
+            <!-- Mở nhanh tab mới để demo đa phòng -->
+            <div class="d-flex gap-2 justify-content-center flex-wrap mb-4">
+                <a th:href="@{/customer}" target="_blank" rel="noopener" class="small fw-semibold text-decoration-none" style="color: var(--deep-sky);">
+                    <i class="bi bi-window-plus me-1"></i>Mở Khách hàng (tab mới)
+                </a>
+                <span class="text-muted small">&bull;</span>
+                <a th:href="@{/support}" target="_blank" rel="noopener" class="small fw-semibold text-decoration-none" style="color: var(--night-bordeaux);">
+                    <i class="bi bi-window-plus me-1"></i>Mở Nhân viên (tab mới)
+                </a>
+            </div>
+
+            <div class="landing-test-tip d-flex align-items-start gap-2">
+                <i class="bi bi-info-circle-fill mt-1 flex-shrink-0" style="color: var(--deep-sky);"></i>
                 <div>
-                    <div class="fw-semibold small">Hướng dẫn test nhanh</div>
-                    <div class="small">
-                        Mở 2 tab trình duyệt khác nhau (1 tab Khách hàng, 1 tab Nhân viên) để test chat real-time.
-                    </div>
+                    <strong>Hướng dẫn test nhanh:</strong> Mở 2 tab trình duyệt khác nhau (1 tab Khách hàng, 1 tab Nhân viên) để test chat real-time.
                 </div>
             </div>
 
-            <!-- 2 card/nút điều hướng nổi bật -->
-            <div class="row g-3">
-                <div class="col-12 col-md-6">
-                    <div class="role-card h-100 d-flex flex-column">
-                        <div class="role-card-icon bg-primary-subtle text-primary">
-                            <i class="bi bi-person-fill"></i>
-                        </div>
-                        <h2 class="h5 fw-bold mb-1">Khách hàng</h2>
-                        <p class="text-muted small mb-4 flex-grow-1">
-                            Nhập tên hoặc tạo mã ngẫu nhiên để mở phiên chat hỗ trợ riêng biệt (<code>/customer</code>).
-                        </p>
-                        <div class="d-grid gap-2">
-                            <a th:href="@{/customer}" class="btn btn-primary fw-semibold rounded-pill py-2 shadow-sm">
-                                <i class="bi bi-box-arrow-in-right me-1"></i>Vào với tư cách Khách hàng
-                            </a>
-                            <a th:href="@{/customer}" target="_blank" rel="noopener"
-                               class="btn btn-outline-primary btn-sm rounded-pill">
-                                <i class="bi bi-window-plus me-1"></i>Mở ở tab mới
-                            </a>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-12 col-md-6">
-                    <div class="role-card h-100 d-flex flex-column">
-                        <div class="role-card-icon bg-primary bg-opacity-10 text-primary">
-                            <i class="bi bi-headset"></i>
-                        </div>
-                        <h2 class="h5 fw-bold mb-1">Nhân viên hỗ trợ</h2>
-                        <p class="text-muted small mb-4 flex-grow-1">
-                            Theo dõi danh sách khách hàng online real-time, badge tin chưa đọc và trả lời trực tiếp (<code>/support</code>).
-                        </p>
-                        <div class="d-grid gap-2">
-                            <a th:href="@{/support}" class="btn btn-dark fw-semibold rounded-pill py-2 shadow-sm">
-                                <i class="bi bi-headset me-1"></i>Vào trang Nhân viên hỗ trợ
-                            </a>
-                            <a th:href="@{/support}" target="_blank" rel="noopener"
-                               class="btn btn-outline-secondary btn-sm rounded-pill">
-                                <i class="bi bi-window-plus me-1"></i>Mở ở tab mới
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Thông tin sinh viên -->
-            <div class="text-center mt-4 pt-3 border-top small text-muted">
-                Sinh viên thực hiện: <strong class="text-dark">Dương Thị Như Ngọc</strong>
-                &bull; MSSV: <strong class="text-dark">24110038</strong>
+            <div class="student-meta">
+                Bài tập Lập trình Web &bull; Spring Boot WebSocket (STOMP + SockJS)<br>
+                Sinh viên thực hiện: <strong style="color: var(--night-bordeaux);">Dương Thị Như Ngọc</strong>
+                &bull; MSSV: <strong>24110038</strong>
             </div>
         </div>
-    </div>
+    </section>
+
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

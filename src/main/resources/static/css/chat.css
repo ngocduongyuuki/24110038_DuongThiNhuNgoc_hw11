@@ -1,252 +1,631 @@
-/* ==========================================================
-   Giao diện Real-time Customer Support Chat
-   Tone xanh dương hiện đại (#2563EB), nền #F4F6FB, bo góc mềm
-   ========================================================== */
+/* =========================================================================
+   YUMORSKY — Airline Customer Support Chat
+   Hệ thống 4 màu chính theo yêu cầu thiết kế
+   ========================================================================= */
 
 :root {
-    --primary: #2563eb;
-    --primary-dark: #1d4ed8;
-    --primary-light: #dbeafe;
-    --primary-soft: #eff6ff;
-    --bg-page: #f4f6fb;
-    --surface: #ffffff;
-    --surface-subtle: #f8fafc;
-    --other-bubble: #eef2f7;
-    --border-color: #e5eaf3;
-    --border-strong: #d5deec;
-    --text-main: #0f172a;
-    --text-body: #1e293b;
-    --text-muted: #64748b;
-    --online-color: #16a34a;
-    --offline-color: #94a3b8;
-    --danger-badge: #ef4444;
-    --shadow-card: 0 10px 30px rgba(15, 23, 42, 0.06);
-    --shadow-soft: 0 2px 10px rgba(15, 23, 42, 0.04);
-    --shadow-item-hover: 0 4px 12px rgba(37, 99, 235, 0.08);
-    --radius-lg: 20px;
-    --radius-md: 14px;
-    --radius-sm: 12px;
+    /* 4 màu thương hiệu chính */
+    --cool-horizon: #80AEE8;
+    --night-bordeaux: #5B0015;
+    --ivory-mist: #F7F2E0;
+    --deep-sky: #004E89;
+
+    /* Biến sắc độ phụ trợ giữ độ tương phản & chiều sâu */
+    --night-bordeaux-hover: #42000F;
+    --deep-sky-dark: #003865;
+    --deep-sky-mid: #0C62A4;
+    --ivory-surface: #FCF9F0;
+    --ivory-card: #FFFDF7;
+    --border-soft: rgba(0, 78, 137, 0.14);
+    --border-horizon: rgba(128, 174, 232, 0.55);
+    --text-dark: #1F2937;
+    --text-muted: #5B6472;
+    --online-color: #16A34A;
+    --offline-color: #94A3B8;
+    --shadow-card: 0 18px 44px rgba(0, 56, 101, 0.12);
+    --shadow-soft: 0 6px 18px rgba(0, 56, 101, 0.08);
+    --radius-chat: 16px;
 }
 
 * {
     box-sizing: border-box;
 }
 
+html,
 body {
     margin: 0;
     min-height: 100vh;
-    background-color: var(--bg-page);
-    background-image:
-        radial-gradient(at 10% 0%, rgba(37, 99, 235, 0.06) 0px, transparent 42%),
-        radial-gradient(at 92% 100%, rgba(59, 130, 246, 0.05) 0px, transparent 40%);
-    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    color: var(--text-main);
+}
+
+body {
+    background-color: var(--ivory-mist);
+    color: var(--text-dark);
+    font-family: "Be Vietnam Pro", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
     display: flex;
     flex-direction: column;
 }
 
-/* Chế độ toàn màn hình 100vh cho trang Nhân viên (/support) trên desktop */
+/* Chế độ full-height 100vh không cuộn cả trang cho /support trên desktop */
 body.support-page {
     height: 100vh;
     overflow: hidden;
+    background-color: var(--ivory-surface);
 }
 
-.support-main {
-    flex: 1;
-    min-height: 0;
-    padding: 0.75rem 1rem 0.5rem;
-    display: flex;
-    flex-direction: column;
+/* ===== Nút thương hiệu YUMORSKY ===== */
+.btn-bordeaux {
+    background-color: var(--night-bordeaux);
+    border: 1.5px solid var(--night-bordeaux);
+    color: var(--ivory-mist);
+    font-weight: 600;
+    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.14s ease, box-shadow 0.18s ease;
 }
 
-/* ===== Navbar ===== */
-.app-navbar {
-    background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 65%, #3b82f6 100%);
-    box-shadow: 0 2px 12px rgba(29, 78, 216, 0.16);
-    padding: 0.65rem 1rem;
-    flex-shrink: 0;
-    z-index: 20;
+.btn-bordeaux:hover,
+.btn-bordeaux:focus {
+    background-color: var(--night-bordeaux-hover);
+    border-color: var(--night-bordeaux-hover);
+    color: #FFFFFF;
+    box-shadow: 0 8px 20px rgba(91, 0, 21, 0.24);
+    transform: translateY(-1px);
 }
 
-.app-brand {
+.btn-bordeaux:disabled {
+    background-color: #8C4756;
+    border-color: #8C4756;
+    color: var(--ivory-mist);
+    transform: none;
+    box-shadow: none;
+}
+
+.btn-outline-sky {
+    background-color: transparent;
+    border: 1.5px solid var(--deep-sky);
+    color: var(--deep-sky);
+    font-weight: 600;
+    transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.btn-outline-sky:hover,
+.btn-outline-sky:focus {
+    background-color: var(--deep-sky);
+    border-color: var(--deep-sky);
+    color: var(--ivory-mist);
+    box-shadow: 0 8px 18px rgba(0, 78, 137, 0.2);
+}
+
+.btn-ghost-ivory {
+    background-color: rgba(247, 242, 224, 0.12);
+    border: 1px solid rgba(247, 242, 224, 0.35);
+    color: var(--ivory-mist);
+    font-weight: 600;
+    transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.btn-ghost-ivory:hover {
+    background-color: var(--ivory-mist);
+    color: var(--deep-sky);
+}
+
+/* ===== Logo brand YUMORSKY ===== */
+.yumorsky-brand {
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
-    color: #ffffff;
-    font-weight: 700;
-    font-size: 1.02rem;
-    letter-spacing: -0.01em;
+    gap: 0.65rem;
     text-decoration: none;
+    color: var(--ivory-mist);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    font-size: 0.96rem;
+    text-transform: uppercase;
 }
 
-.app-brand:hover {
-    color: #e0ecff;
+.yumorsky-brand:hover {
+    color: #FFFFFF;
 }
 
-.brand-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.18);
+.yumorsky-brand-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: rgba(247, 242, 224, 0.18);
+    border: 1px solid rgba(247, 242, 224, 0.32);
+    backdrop-filter: blur(6px);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.12rem;
+    font-size: 1.15rem;
+    color: var(--ivory-mist);
 }
 
-.agent-name-group {
-    width: 215px;
-    border-radius: 999px;
-    overflow: hidden;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+.yumorsky-brand-sub {
+    display: block;
+    font-size: 0.63rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    opacity: 0.85;
 }
 
+/* ===== Trạng thái kết nối WebSocket ===== */
 .status-pill {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    padding: 0.3rem 0.75rem;
+    gap: 0.42rem;
+    padding: 0.34rem 0.8rem;
     border-radius: 999px;
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     font-weight: 600;
-    background: rgba(255, 255, 255, 0.16);
-    color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(247, 242, 224, 0.16);
+    color: var(--ivory-mist);
+    border: 1px solid rgba(247, 242, 224, 0.28);
     white-space: nowrap;
+}
+
+.status-pill-light {
+    background: #FFFFFF;
+    color: var(--deep-sky);
+    border: 1px solid var(--border-soft);
+    box-shadow: var(--shadow-soft);
 }
 
 .status-dot {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #fbbf24;
+    background: var(--cool-horizon);
     display: inline-block;
     flex-shrink: 0;
 }
 
 .status-dot.connected {
-    background: #4ade80;
-    box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.28);
+    background: #22C55E;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.28);
 }
 
 .status-dot.disconnected {
-    background: #f87171;
+    background: #E11D48;
 }
 
-/* ===== Footer thông tin sinh viên ===== */
-.student-footer {
-    font-size: 0.76rem;
+/* Thanh trạng thái nổi gọn cho trang /customer */
+.customer-floating-bar {
+    position: fixed;
+    top: 1rem;
+    right: 1.25rem;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+/* =========================================================================
+   SPLIT-SCREEN 50/50 (Trang chủ "/" và màn hình nhập tên "/customer")
+   ========================================================================= */
+.split-screen {
+    display: flex;
+    width: 100%;
+    min-height: 100vh;
+    background-color: var(--ivory-mist);
+    overflow: hidden;
+}
+
+.split-hero {
+    position: relative;
+    flex: 0 0 50%;
+    width: 50%;
+    min-height: 100vh;
+    overflow: visible;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 2rem 2.25rem;
+    color: var(--ivory-mist);
+}
+
+/* Lớp nền cắt gọn bên trong cột trái để phần đuôi SVG máy bay có thể vươn sang cột phải */
+.split-hero-bg {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 24% 26%, rgba(128, 174, 232, 0.5) 0%, transparent 48%),
+        radial-gradient(circle at 82% 76%, rgba(128, 174, 232, 0.28) 0%, transparent 42%),
+        linear-gradient(155deg, #00355F 0%, var(--deep-sky) 52%, #1168AE 100%);
+    z-index: 0;
+}
+
+/* Ảnh bìa máy bay (tự động ưu tiên nếu đặt /images/hero-airplane.png, cắt gọn phần chữ bên phải) */
+.split-hero-img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 118%;
+    max-width: none;
+    height: 100%;
+    object-fit: cover;
+    object-position: left center;
+    z-index: 1;
+}
+
+/* Nếu ảnh thật đã tải thành công thì ẩn máy bay SVG dự phòng */
+.split-hero.has-hero-photo .hero-aircraft-wrap,
+.split-hero.has-hero-photo .hero-sky-art {
+    display: none;
+}
+
+/* Lớp mây xanh/trắng & đường bay nét đứt phía sau máy bay */
+.hero-sky-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* Lớp phủ nhẹ giúp logo & caption luôn rõ chữ */
+.split-hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(0, 44, 82, 0.42) 0%,
+        rgba(0, 78, 137, 0.08) 46%,
+        rgba(0, 38, 72, 0.54) 100%
+    );
+    z-index: 2;
+    pointer-events: none;
+}
+
+/* Máy bay phản lực trắng 4 động cơ lớn — đuôi vươn nhẹ qua đường cong sang nền kem #F7F2E0 */
+.hero-aircraft-wrap {
+    position: absolute;
+    top: 50%;
+    left: 6%;
+    width: 108%;
+    max-width: 780px;
+    transform: translateY(-52%);
+    z-index: 7;
+    pointer-events: none;
+    filter: drop-shadow(0 24px 32px rgba(0, 35, 68, 0.34)) drop-shadow(8px 14px 18px rgba(91, 0, 21, 0.12));
+}
+
+.hero-aircraft-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+}
+
+/* Đường cong SVG màu Ivory Mist phân tách mềm giữa Hero và Form */
+.hero-curve-desktop {
+    position: absolute;
+    top: 0;
+    right: -2px;
+    width: 104px;
+    height: 100%;
+    z-index: 4;
+    pointer-events: none;
+    display: block;
+}
+
+.hero-curve-mobile {
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    width: 100%;
+    height: 46px;
+    z-index: 4;
+    pointer-events: none;
+    display: none;
+}
+
+.split-hero-top,
+.split-hero-bottom {
+    position: relative;
+    z-index: 8;
+}
+
+.split-hero-bottom {
+    max-width: 410px;
+    padding-right: 2.5rem;
+}
+
+.hero-caption-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: rgba(128, 174, 232, 0.24);
+    border: 1px solid rgba(247, 242, 224, 0.32);
+    color: var(--ivory-mist);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    backdrop-filter: blur(6px);
+    margin-bottom: 0.75rem;
+}
+
+.hero-caption-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.35;
+    margin-bottom: 0.4rem;
+}
+
+.hero-caption-desc {
+    font-size: 0.86rem;
+    color: rgba(247, 242, 224, 0.88);
+    margin: 0;
+}
+
+/* Nửa phải: nền Ivory Mist */
+.split-content {
+    flex: 0 0 50%;
+    width: 50%;
+    min-height: 100vh;
+    background-color: var(--ivory-mist);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4.5rem 3rem 2.5rem 4.75rem;
+    position: relative;
+    z-index: 2;
+}
+
+.split-panel {
+    width: 100%;
+    max-width: 460px;
+}
+
+.eyebrow-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.32rem 0.8rem;
+    border-radius: 999px;
+    background: rgba(128, 174, 232, 0.28);
+    color: var(--deep-sky);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+}
+
+.hero-heading {
+    color: var(--night-bordeaux);
+    font-size: clamp(1.85rem, 2.8vw, 2.45rem);
+    font-weight: 800;
+    line-height: 1.22;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.85rem;
+}
+
+.hero-lead {
     color: var(--text-muted);
-    padding: 0.45rem 1rem 0.55rem;
+    font-size: 0.96rem;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+}
+
+.service-highlights {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.6rem;
+}
+
+.service-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--deep-sky);
+    background: #FFFFFF;
+    border: 1px solid var(--border-horizon);
+    border-radius: 999px;
+    padding: 0.3rem 0.78rem;
+}
+
+.split-form-card {
+    background: var(--ivory-card);
+    border: 1px solid rgba(0, 78, 137, 0.14);
+    border-radius: 18px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow-soft);
+}
+
+.split-form-card .form-control,
+.split-form-card .form-select,
+.split-form-card .input-group-text {
+    background-color: #FFFFFF;
+    border-color: rgba(0, 78, 137, 0.22);
+    color: var(--text-dark);
+    padding-top: 0.62rem;
+    padding-bottom: 0.62rem;
+}
+
+.split-form-card .form-control:focus,
+.split-form-card .form-select:focus {
+    border-color: var(--deep-sky);
+    box-shadow: 0 0 0 3px rgba(128, 174, 232, 0.35);
+}
+
+.landing-test-tip {
+    background: rgba(128, 174, 232, 0.2);
+    border: 1px solid var(--cool-horizon);
+    color: var(--deep-sky-dark);
+    border-radius: 12px;
+    padding: 0.7rem 0.9rem;
+    font-size: 0.82rem;
+}
+
+.student-meta {
+    margin-top: 1.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(0, 78, 137, 0.14);
+    font-size: 0.78rem;
+    color: var(--text-muted);
     text-align: center;
+}
+
+/* =========================================================================
+   TRANG KHÁCH HÀNG (/customer sau khi vào phòng)
+   ========================================================================= */
+.customer-chat-stage {
+    flex: 1;
+    min-height: 100vh;
+    width: 100%;
+    background-color: var(--ivory-mist);
+    background-image:
+        radial-gradient(circle at 12% 15%, rgba(128, 174, 232, 0.26) 0%, transparent 38%),
+        radial-gradient(circle at 88% 85%, rgba(0, 78, 137, 0.1) 0%, transparent 40%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4.25rem 1rem 1rem;
+}
+
+.chat-shell {
+    width: 100%;
+    max-width: 620px;
+    height: min(720px, calc(100vh - 122px));
+    min-height: 480px;
+    background: var(--ivory-card);
+    border: 1px solid rgba(0, 78, 137, 0.14);
+    border-radius: var(--radius-chat);
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.customer-chat-header {
+    background: linear-gradient(135deg, var(--deep-sky-dark) 0%, var(--deep-sky) 100%);
+    color: var(--ivory-mist);
+    padding: 0.95rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
     flex-shrink: 0;
 }
 
-/* ===== Customer Join Card ===== */
-.join-card {
-    max-width: 440px;
-    width: 100%;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-    box-shadow: var(--shadow-card);
+.customer-chat-header .room-badge {
+    background: rgba(247, 242, 224, 0.16);
+    color: var(--ivory-mist);
+    border: 1px solid rgba(128, 174, 232, 0.65);
+}
+
+.customer-chat-subtitle {
+    font-size: 0.8rem;
+    color: rgba(247, 242, 224, 0.85);
+}
+
+/* =========================================================================
+   TRANG NHÂN VIÊN (/support — Layout 100vh 2 cột chuyên nghiệp)
+   ========================================================================= */
+.support-topbar {
+    background: var(--deep-sky-dark);
+    color: var(--ivory-mist);
+    padding: 0.55rem 1.15rem;
+    border-bottom: 1px solid rgba(128, 174, 232, 0.25);
+    flex-shrink: 0;
+    z-index: 25;
+}
+
+.agent-name-group {
+    width: 215px;
+    border-radius: 999px;
     overflow: hidden;
+    background: var(--ivory-card);
 }
 
-.join-card-header {
-    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 65%, #3b82f6 100%);
-    color: #ffffff;
-    padding: 1.85rem 1.75rem 1.55rem;
-    text-align: center;
+.agent-name-group .form-control {
+    background: var(--ivory-card);
+    color: var(--text-dark);
+    font-weight: 500;
 }
 
-.join-avatar {
-    width: 58px;
-    height: 58px;
-    margin: 0 auto 0.85rem;
-    border-radius: 16px;
-    background: rgba(255, 255, 255, 0.2);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.7rem;
-}
-
-.join-card .form-control,
-.join-card .form-select,
-.join-card .input-group-text {
-    border-color: var(--border-strong);
-    padding-top: 0.6rem;
-    padding-bottom: 0.6rem;
-}
-
-.join-card .form-control:focus,
-.join-card .form-select:focus {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
-}
-
-/* ===== Customer Chat Widget (căn giữa gọn đẹp) ===== */
-.chat-shell {
-    max-width: 560px;
-    width: 100%;
-    height: min(720px, calc(100vh - 126px));
-    min-height: 480px;
-    background: var(--surface);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-card);
+.support-main {
+    flex: 1;
+    min-height: 0;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    background: var(--ivory-surface);
 }
 
-/* ===== Support Dashboard: 2 cột cân đối toàn màn hình ===== */
 .support-shell {
-    width: 100%;
     flex: 1;
-    height: 100%;
     min-height: 0;
-    background: var(--surface);
-    border: 1px solid var(--border-color);
-    border-radius: 18px;
-    box-shadow: var(--shadow-card);
+    width: 100%;
+    height: 100%;
     display: flex;
     overflow: hidden;
+    background: var(--ivory-surface);
 }
 
+/* Cột trái: ~340px, nền trắng, viền phải nhẹ */
 .room-sidebar {
-    flex: 0 0 320px;
-    width: 320px;
+    flex: 0 0 340px;
+    width: 340px;
     min-height: 0;
     height: 100%;
-    border-right: 1px solid var(--border-color);
+    background: #FFFFFF;
+    border-right: 1px solid rgba(0, 78, 137, 0.14);
     display: flex;
     flex-direction: column;
-    background: var(--surface-subtle);
-}
-
-.support-chat-column {
-    flex: 1;
-    min-width: 0;
-    min-height: 0;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    background: var(--surface);
-}
-
-#activeChatPanel {
-    min-height: 0;
-    flex: 1;
 }
 
 .sidebar-header {
-    padding: 0.95rem 1rem;
-    border-bottom: 1px solid var(--border-color);
-    background: var(--surface);
+    background: var(--deep-sky);
+    color: var(--ivory-mist);
+    padding: 1rem 1rem 0.95rem;
     flex-shrink: 0;
+}
+
+.sidebar-title {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--ivory-mist);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.sidebar-count-badge {
+    background: var(--cool-horizon);
+    color: #0F172A;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.28rem 0.65rem;
+}
+
+.sidebar-search .input-group-text,
+.sidebar-search .form-control {
+    background: rgba(247, 242, 224, 0.15);
+    border-color: rgba(247, 242, 224, 0.25);
+    color: var(--ivory-mist);
+}
+
+.sidebar-search .form-control::placeholder {
+    color: rgba(247, 242, 224, 0.72);
+}
+
+.sidebar-search .form-control:focus {
+    background: rgba(255, 255, 255, 0.95);
+    color: var(--text-dark);
+    border-color: var(--cool-horizon);
+    box-shadow: none;
 }
 
 .room-list {
@@ -256,35 +635,36 @@ body.support-page {
     padding: 0.65rem;
     display: flex;
     flex-direction: column;
-    gap: 0.45rem;
+    gap: 0.42rem;
+    background: #FFFFFF;
 }
 
-/* Item phòng dạng thẻ gọn */
+/* Thẻ khách hàng trong cột trái */
 .room-item {
     display: flex;
     align-items: flex-start;
     gap: 0.72rem;
     padding: 0.8rem 0.85rem;
-    border-radius: var(--radius-sm);
+    border-radius: 12px;
     cursor: pointer;
-    background: var(--surface);
-    border: 1px solid #e8edf5;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
-    transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
-    position: relative;
+    background: #FFFFFF;
+    border: 1px solid #E9EEF5;
+    border-left: 4px solid transparent;
+    transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .room-item:hover {
-    background: #f8fbff;
-    border-color: #cbd9f3;
-    box-shadow: var(--shadow-item-hover);
-    transform: translateY(-1px);
+    background: var(--ivory-surface);
+    border-color: var(--border-horizon);
+    border-left-color: var(--cool-horizon);
 }
 
+/* Phòng đang chọn: viền trái dày màu Night Bordeaux + nền Ivory Mist */
 .room-item.active {
-    background: var(--primary-soft);
-    border-color: #93c5fd;
-    box-shadow: inset 3.5px 0 0 var(--primary), 0 3px 10px rgba(37, 99, 235, 0.09);
+    background: var(--ivory-mist);
+    border-color: rgba(91, 0, 21, 0.18);
+    border-left: 4px solid var(--night-bordeaux);
+    box-shadow: 0 3px 12px rgba(91, 0, 21, 0.08);
 }
 
 .room-avatar-wrap {
@@ -299,7 +679,7 @@ body.support-page {
     width: 11px;
     height: 11px;
     border-radius: 50%;
-    border: 2px solid #ffffff;
+    border: 2px solid #FFFFFF;
     background: var(--offline-color);
 }
 
@@ -308,31 +688,33 @@ body.support-page {
 }
 
 .room-preview {
-    font-size: 0.81rem;
+    font-size: 0.8rem;
     color: var(--text-muted);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
+/* Badge đỏ rượu số tin nhắn chưa đọc */
 .unread-badge {
-    min-width: 21px;
-    height: 21px;
+    min-width: 22px;
+    height: 22px;
     padding: 0 6px;
-    border-radius: 999px;
-    background: var(--danger-badge);
-    color: #ffffff;
-    font-size: 0.71rem;
+    border-radius: 50%;
+    background: var(--night-bordeaux);
+    color: var(--ivory-mist);
+    font-size: 0.7rem;
     font-weight: 700;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     margin-left: auto;
-    box-shadow: 0 2px 6px rgba(239, 68, 68, 0.28);
+    box-shadow: 0 2px 6px rgba(91, 0, 21, 0.28);
 }
 
+/* Badge trạng thái phòng */
 .room-status-badge {
-    padding: 0.14rem 0.55rem;
+    padding: 0.15rem 0.58rem;
     border-radius: 999px;
     font-size: 0.68rem;
     font-weight: 700;
@@ -340,44 +722,44 @@ body.support-page {
     align-items: center;
     justify-content: center;
     white-space: nowrap;
-    letter-spacing: 0.01em;
 }
 
 .status-badge-waiting {
-    background: #fef3c7;
-    color: #92400e;
-    border: 1px solid #fcd34d;
+    background: var(--cool-horizon);
+    color: #0F172A;
 }
 
 .status-badge-active {
-    background: #dcfce7;
-    color: #166534;
-    border: 1px solid #86efac;
+    background: var(--deep-sky);
+    color: var(--ivory-mist);
 }
 
 .status-badge-closed {
-    background: #e2e8f0;
+    background: #E2E8F0;
     color: #475569;
-    border: 1px solid #cbd5e1;
 }
 
-.new-room-badge {
-    padding: 0.14rem 0.5rem;
-    border-radius: 999px;
-    background: #f59e0b;
-    color: #ffffff;
-    font-size: 0.68rem;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+/* Cột phải: Khung chat chính */
+.support-chat-column {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: var(--ivory-surface);
 }
 
-/* ===== Header cố định trong khung chat ===== */
-.chat-header {
-    padding: 0.85rem 1.25rem;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border-color);
+#activeChatPanel {
+    flex: 1;
+    min-height: 0;
+}
+
+/* Header cố định cột phải: nền Ivory Mist + viền dưới Cool Horizon */
+.support-chat-header {
+    padding: 0.9rem 1.35rem;
+    background: var(--ivory-mist);
+    border-bottom: 2px solid var(--cool-horizon);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -385,14 +767,15 @@ body.support-page {
     flex-shrink: 0;
 }
 
+/* ===== Chung cho Avatar & Room Badge ===== */
 .avatar-circle {
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: var(--primary-light);
-    color: var(--primary-dark);
+    background: rgba(128, 174, 232, 0.28);
+    color: var(--deep-sky);
     font-weight: 700;
-    font-size: 0.95rem;
+    font-size: 0.96rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -400,31 +783,32 @@ body.support-page {
 }
 
 .avatar-circle.support-avatar {
-    background: linear-gradient(135deg, #2563eb, #1d4ed8);
-    color: #ffffff;
+    background: rgba(247, 242, 224, 0.2);
+    border: 1px solid rgba(247, 242, 224, 0.35);
+    color: var(--ivory-mist);
 }
 
 .room-badge {
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 0.72rem;
-    background: var(--primary-soft);
-    color: var(--primary-dark);
-    border: 1px solid #bfdbfe;
+    background: rgba(0, 78, 137, 0.08);
+    color: var(--deep-sky);
+    border: 1px solid rgba(128, 174, 232, 0.65);
     padding: 0.16rem 0.5rem;
     border-radius: 6px;
 }
 
-/* ===== Khu vực hiển thị tin nhắn (cuộn mượt) ===== */
+/* ===== Vùng hiển thị tin nhắn (dùng chung /customer & /support) ===== */
 .messages-area {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
     scroll-behavior: smooth;
     padding: 1.25rem 1.35rem;
-    background: #f8fafd;
+    background: var(--ivory-surface);
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.72rem;
 }
 
 .messages-area::-webkit-scrollbar,
@@ -432,20 +816,15 @@ body.support-page {
     width: 6px;
 }
 
-.messages-area::-webkit-scrollbar-track,
-.room-list::-webkit-scrollbar-track {
-    background: transparent;
-}
-
 .messages-area::-webkit-scrollbar-thumb,
 .room-list::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
+    background: rgba(0, 78, 137, 0.24);
     border-radius: 999px;
 }
 
 .messages-area::-webkit-scrollbar-thumb:hover,
 .room-list::-webkit-scrollbar-thumb:hover {
-    background: #94a3b8;
+    background: rgba(0, 78, 137, 0.42);
 }
 
 .message-row {
@@ -484,7 +863,7 @@ body.support-page {
 }
 
 .message-bubble {
-    padding: 0.62rem 0.95rem;
+    padding: 0.65rem 0.98rem;
     border-radius: 16px;
     font-size: 0.92rem;
     line-height: 1.5;
@@ -492,30 +871,32 @@ body.support-page {
     white-space: pre-wrap;
 }
 
-/* Tin nhắn của mình: bên phải, nền xanh #2563EB chữ trắng */
+/* Tin nhắn của tôi (Khách ở /customer, Nhân viên ở /support): nền Night Bordeaux, chữ Ivory Mist */
 .message-row.self .message-bubble {
-    background: var(--primary);
-    color: #ffffff;
+    background: var(--night-bordeaux);
+    color: var(--ivory-mist);
     border-bottom-right-radius: 4px;
-    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.2);
+    box-shadow: 0 3px 10px rgba(91, 0, 21, 0.18);
 }
 
-/* Tin nhắn đối phương: bên trái, nền xám nhạt chữ tối */
+/* Tin nhắn đối phương: nền trắng/kem nhạt, viền Cool Horizon, chữ tối #1F2937 */
 .message-row.other .message-bubble {
-    background: var(--other-bubble);
-    color: var(--text-body);
-    border: 1px solid #e2e8f0;
+    background: #FFFDF7;
+    color: #1F2937;
+    border: 1.5px solid var(--cool-horizon);
     border-bottom-left-radius: 4px;
+    box-shadow: 0 2px 6px rgba(0, 78, 137, 0.06);
 }
 
-/* Thông báo hệ thống JOIN / LEAVE nhỏ gọn ở giữa */
+/* Thông báo hệ thống JOIN / LEAVE: nền Cool Horizon mờ */
 .message-system {
     align-self: center;
-    background: #eaf1ff;
-    color: #1e40af;
+    background: rgba(128, 174, 232, 0.22);
+    color: var(--deep-sky-dark);
+    border: 1px solid rgba(128, 174, 232, 0.45);
     font-size: 0.74rem;
     font-weight: 500;
-    padding: 0.26rem 0.8rem;
+    padding: 0.26rem 0.85rem;
     border-radius: 999px;
     margin: 0.2rem 0;
     text-align: center;
@@ -523,67 +904,61 @@ body.support-page {
 }
 
 .message-system.leave {
-    background: #f1f5f9;
-    color: #64748b;
-    border: 1px solid #e2e8f0;
+    background: rgba(148, 163, 184, 0.18);
+    border-color: rgba(148, 163, 184, 0.35);
+    color: #475569;
 }
 
 /* ===== Thanh nhập tin nhắn dính gọn ở đáy ===== */
 .chat-composer {
-    padding: 0.8rem 1.15rem;
-    background: var(--surface);
-    border-top: 1px solid var(--border-color);
+    padding: 0.8rem 1.2rem;
+    background: #FFFFFF;
+    border-top: 1px solid var(--border-soft);
     flex-shrink: 0;
 }
 
 .chat-input {
     border-radius: 999px;
-    border: 1px solid var(--border-strong);
+    border: 1.5px solid rgba(0, 78, 137, 0.2);
     padding: 0.6rem 1.1rem;
     font-size: 0.92rem;
-    background: var(--surface-subtle);
+    background: var(--ivory-surface);
+    color: var(--text-dark);
 }
 
 .chat-input:focus {
-    background: var(--surface);
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    background: #FFFFFF;
+    border-color: var(--deep-sky);
+    box-shadow: 0 0 0 3px rgba(128, 174, 232, 0.35);
 }
 
 .btn-send {
     border-radius: 999px;
-    padding: 0.56rem 1.25rem;
+    padding: 0.56rem 1.3rem;
     font-size: 0.9rem;
     font-weight: 600;
-    background: var(--primary);
-    border-color: var(--primary);
     white-space: nowrap;
 }
 
-.btn-send:hover {
-    background: var(--primary-dark);
-    border-color: var(--primary-dark);
-}
-
-/* Quick reply chips */
+/* Chip trả lời nhanh phía nhân viên */
 .quick-reply-btn {
     border-radius: 999px;
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     font-weight: 500;
-    padding: 0.24rem 0.72rem;
-    border-color: #bfdbfe;
-    color: var(--primary-dark);
-    background: #f8fbff;
+    padding: 0.24rem 0.74rem;
+    border: 1px solid var(--cool-horizon);
+    color: var(--deep-sky);
+    background: var(--ivory-surface);
     white-space: nowrap;
 }
 
 .quick-reply-btn:hover {
-    background: var(--primary);
-    border-color: var(--primary);
-    color: #ffffff;
+    background: var(--deep-sky);
+    border-color: var(--deep-sky);
+    color: var(--ivory-mist);
 }
 
-/* ===== Empty state khi chưa chọn phòng ===== */
+/* ===== Empty State (icon máy bay tinh tế) ===== */
 .empty-state {
     flex: 1;
     display: flex;
@@ -593,90 +968,49 @@ body.support-page {
     padding: 2rem;
     text-align: center;
     color: var(--text-muted);
-    background: #f8fafd;
+    background:
+        radial-gradient(circle at 50% 45%, rgba(128, 174, 232, 0.16) 0%, transparent 45%),
+        var(--ivory-surface);
 }
 
 .empty-state-icon {
-    width: 72px;
-    height: 72px;
-    border-radius: 20px;
-    background: var(--primary-light);
-    color: var(--primary);
+    width: 82px;
+    height: 82px;
+    border-radius: 24px;
+    background: var(--ivory-mist);
+    border: 1.5px solid var(--cool-horizon);
+    color: var(--deep-sky);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.9rem;
-    margin-bottom: 1rem;
-}
-
-/* ===== Trang chủ điều hướng nhanh (/) ===== */
-.landing-card {
-    max-width: 760px;
-    width: 100%;
-    border: 1px solid var(--border-color);
-    border-radius: 22px;
-    background: var(--surface);
-    box-shadow: var(--shadow-card);
-    overflow: hidden;
-}
-
-.landing-header {
-    background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 60%, #3b82f6 100%);
-    color: #ffffff;
-    padding: 2.1rem 1.75rem 1.85rem;
-}
-
-.landing-icon {
-    width: 60px;
-    height: 60px;
-    margin: 0 auto 0.9rem;
-    border-radius: 18px;
-    background: rgba(255, 255, 255, 0.2);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.8rem;
-}
-
-.landing-tip {
-    background: var(--primary-soft);
-    border: 1px solid #bfdbfe;
-    color: #1e3a8a;
-    border-radius: var(--radius-md);
-    padding: 0.85rem 1rem;
-}
-
-.role-card {
-    padding: 1.45rem;
-    border: 1px solid var(--border-color);
-    border-radius: 16px;
-    background: var(--surface);
+    font-size: 2.2rem;
+    margin-bottom: 1.15rem;
     box-shadow: var(--shadow-soft);
-    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
 }
 
-.role-card:hover {
-    transform: translateY(-3px);
-    border-color: #93c5fd;
-    box-shadow: 0 12px 26px rgba(37, 99, 235, 0.11);
+/* ===== Footer gọn ===== */
+.student-footer {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    padding: 0.4rem 1rem 0.5rem;
+    text-align: center;
+    flex-shrink: 0;
 }
 
-.role-card-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 13px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.4rem;
-    margin-bottom: 0.95rem;
+.support-footer {
+    font-size: 0.72rem;
+    color: rgba(247, 242, 224, 0.8);
+    background: var(--deep-sky-dark);
+    padding: 0.28rem 1rem;
+    text-align: center;
+    flex-shrink: 0;
 }
 
 /* ===== Toast thông báo nổi cho trang /support ===== */
 .support-toast-container {
     position: fixed;
     right: 1rem;
-    bottom: 1rem;
+    bottom: 2.2rem;
     z-index: 1080;
     display: flex;
     flex-direction: column;
@@ -686,11 +1020,12 @@ body.support-page {
 }
 
 .support-toast-item {
-    background: #0f172a;
-    color: #ffffff;
+    background: var(--deep-sky-dark);
+    color: var(--ivory-mist);
+    border-left: 4px solid var(--cool-horizon);
     padding: 0.72rem 0.95rem;
     border-radius: 12px;
-    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.22);
+    box-shadow: 0 10px 25px rgba(0, 56, 101, 0.28);
     font-size: 0.83rem;
     display: flex;
     align-items: flex-start;
@@ -699,41 +1034,87 @@ body.support-page {
     pointer-events: auto;
 }
 
-/* ===== Responsive mobile / tablet nhỏ ===== */
+/* ===== Responsive ===== */
+@media (max-width: 991.98px) {
+    .split-screen {
+        flex-direction: column;
+    }
+
+    .split-hero {
+        flex: 0 0 auto;
+        width: 100%;
+        min-height: 300px;
+        padding: 1.4rem 1.5rem 3.25rem;
+        overflow: hidden;
+    }
+
+    .split-hero-img {
+        width: 100%;
+        object-position: center;
+    }
+
+    .hero-aircraft-wrap {
+        top: 50%;
+        left: 50%;
+        width: 84%;
+        max-width: 440px;
+        transform: translate(-50%, -50%);
+    }
+
+    .hero-curve-desktop {
+        display: none;
+    }
+
+    .hero-curve-mobile {
+        display: block;
+    }
+
+    .split-hero-bottom {
+        max-width: 100%;
+        padding-right: 0;
+        margin-top: 1.5rem;
+    }
+
+    .split-content {
+        flex: 1 0 auto;
+        width: 100%;
+        min-height: auto;
+        padding: 1.75rem 1.25rem 2.25rem;
+    }
+
+    .customer-floating-bar {
+        top: 0.75rem;
+        right: 0.75rem;
+    }
+}
+
 @media (max-width: 767.98px) {
     body.support-page {
         height: auto;
         overflow: auto;
     }
 
-    .support-main {
-        padding: 0.65rem;
-    }
-
-    .chat-shell {
-        max-width: 100%;
-        height: calc(100vh - 122px);
-        border-radius: 16px;
-    }
-
     .support-shell {
         flex-direction: column;
         height: auto;
-        min-height: calc(100vh - 125px);
-        border-radius: 16px;
     }
 
     .room-sidebar {
         flex: 0 0 auto;
         width: 100%;
-        max-height: 270px;
+        max-height: 280px;
         border-right: none;
-        border-bottom: 1px solid var(--border-color);
+        border-bottom: 1px solid var(--border-soft);
     }
 
     .support-chat-column {
         min-height: 460px;
         height: 480px;
+    }
+
+    .chat-shell {
+        height: calc(100vh - 96px);
+        max-width: 100%;
     }
 
     .message-row {

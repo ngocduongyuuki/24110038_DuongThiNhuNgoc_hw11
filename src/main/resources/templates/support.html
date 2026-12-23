@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bảng điều khiển Nhân viên Hỗ trợ | Support Console</title>
+    <title>YUMORSKY | Trung tâm Hỗ trợ Bay</title>
 
-    <!-- Google Font: Inter -->
+    <!-- Google Font: Be Vietnam Pro (tối ưu tiếng Việt) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Bootstrap 5.3.3 & Bootstrap Icons qua CDN -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
@@ -17,22 +17,29 @@
 </head>
 <body class="support-page">
 
-<!-- Thanh điều hướng phía trên -->
-<nav class="app-navbar">
-    <div class="container-fluid px-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
-        <a class="app-brand" th:href="@{/}">
-            <span class="brand-icon"><i class="bi bi-headset"></i></span>
-            <span>SupportDesk &mdash; Nhân viên Hỗ trợ</span>
+<!-- Thanh điều hướng phía trên gọn đồng bộ Deep Sky -->
+<nav class="support-topbar">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <a class="yumorsky-brand" th:href="@{/}">
+            <span class="yumorsky-brand-icon" style="width: 34px; height: 34px; font-size: 1rem;">
+                <i class="bi bi-airplane-engines-fill"></i>
+            </span>
+            <span>
+                YUMORSKY
+                <span class="yumorsky-brand-sub">FLIGHT SUPPORT DESK</span>
+            </span>
         </a>
 
         <div class="d-flex align-items-center gap-2 flex-wrap">
             <!-- Cho phép nhân viên tùy chỉnh tên hiển thị khi trả lời khách -->
             <div class="input-group input-group-sm agent-name-group">
-                <span class="input-group-text bg-white border-0"><i class="bi bi-person-badge text-primary"></i></span>
+                <span class="input-group-text bg-transparent border-0">
+                    <i class="bi bi-person-badge-fill" style="color: var(--deep-sky);"></i>
+                </span>
                 <input type="text"
                        id="agentNameInput"
                        class="form-control border-0"
-                       value="Nhân viên Hỗ trợ"
+                       value="Tư vấn viên YUMORSKY"
                        maxlength="35"
                        title="Tên nhân viên hiển thị khi gửi tin">
             </div>
@@ -42,76 +49,78 @@
                 <span class="status-text">Đang kết nối...</span>
             </span>
 
-            <a th:href="@{/}" class="btn btn-outline-light btn-sm fw-semibold rounded-pill px-3">
+            <a th:href="@{/}" class="btn btn-ghost-ivory btn-sm rounded-pill px-3">
                 <i class="bi bi-house-door me-1"></i>Trang chủ
             </a>
-            <a th:href="@{/customer}" class="btn btn-light btn-sm fw-semibold rounded-pill px-3">
+            <a th:href="@{/customer}" class="btn btn-bordeaux btn-sm rounded-pill px-3 border border-light border-opacity-25">
                 <i class="bi bi-person-circle me-1"></i>Trang Khách hàng
             </a>
         </div>
     </div>
 </nav>
 
-<!-- Giao diện chính 2 cột toàn màn hình: Trái = 320px danh sách phòng, Phải = khung chat -->
+<!-- Bố cục chính full-height 100vh: Cột trái ~340px, Cột phải khung chat chính -->
 <main class="support-main">
     <div class="support-shell">
 
-        <!-- CỘT TRÁI: Danh sách khách hàng đang cần hỗ trợ -->
+        <!-- CỘT TRÁI: Danh sách hành khách -->
         <aside class="room-sidebar">
             <div class="sidebar-header">
-                <div class="d-flex align-items-center justify-content-between mb-2">
-                    <span class="fw-bold text-primary">
-                        <i class="bi bi-people-fill me-1"></i>Khách hàng
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                    <span class="sidebar-title">
+                        <i class="bi bi-airplane-fill"></i>Trung tâm Hỗ trợ Bay
                     </span>
-                    <span id="onlineCountBadge" class="badge rounded-pill bg-success">0 Đang mở</span>
+                    <span id="onlineCountBadge" class="badge rounded-pill sidebar-count-badge">0 Đang mở</span>
                 </div>
-                <div class="input-group input-group-sm">
-                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+                <div class="input-group input-group-sm sidebar-search">
+                    <span class="input-group-text border-end-0"><i class="bi bi-search"></i></span>
                     <input type="text"
                            id="roomSearchInput"
-                           class="form-control bg-light border-start-0"
-                           placeholder="Tìm theo tên hoặc mã phòng...">
+                           class="form-control border-start-0"
+                           placeholder="Tìm tên hành khách hoặc mã phòng...">
                 </div>
             </div>
 
             <div id="roomList" class="room-list">
                 <div id="noRoomsHint" class="text-center text-muted small py-5 px-3">
-                    <i class="bi bi-inbox fs-2 d-block mb-2 text-primary opacity-50"></i>
-                    Chưa có khách hàng nào kết nối.<br>
-                    Hãy mở tab <strong>/customer</strong> để bắt đầu phiên chat thử nghiệm.
+                    <i class="bi bi-airplane fs-2 d-block mb-2" style="color: var(--cool-horizon);"></i>
+                    Chưa có hành khách nào kết nối.<br>
+                    Hãy mở tab <strong>/customer</strong> để bắt đầu tư vấn.
                 </div>
             </div>
         </aside>
 
-        <!-- CỘT PHẢI: Khung chat trực tiếp với khách hàng đang chọn -->
+        <!-- CỘT PHẢI: Khung chat trực tiếp với hành khách đang chọn -->
         <section class="support-chat-column">
 
-            <!-- Trạng thái mặc định khi chưa chọn phòng nào -->
+            <!-- Trạng thái chờ khi chưa chọn khách hàng -->
             <div id="emptyChatState" class="empty-state">
-                <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 mb-3">
-                    <i class="bi bi-info-circle me-1"></i>Trạng thái: Chưa chọn khách hàng
+                <span class="room-status-badge status-badge-waiting mb-3 px-3 py-2">
+                    <i class="bi bi-info-circle me-1"></i>Trạng thái: Chưa chọn hành khách
                 </span>
                 <div class="empty-state-icon">
-                    <i class="bi bi-chat-square-text"></i>
+                    <i class="bi bi-airplane-fill"></i>
                 </div>
-                <h2 class="h5 fw-bold text-dark mb-2">Hãy chọn một khách hàng ở danh sách bên trái để bắt đầu hỗ trợ</h2>
+                <h2 class="h5 fw-bold mb-2" style="color: var(--night-bordeaux);">
+                    Chọn một hành khách ở danh sách bên trái để bắt đầu hỗ trợ
+                </h2>
                 <p class="small mb-0" style="max-width: 420px;">
-                    Danh sách bên trái tự động cập nhật real-time khi có khách hàng mới kết nối
+                    Danh sách bên trái tự động cập nhật real-time khi có hành khách mới kết nối
                     hoặc gửi tin nhắn qua kênh <code>/topic/support/rooms</code>.
                 </p>
             </div>
 
             <!-- Khung chat khi đã chọn phòng -->
             <div id="activeChatPanel" class="d-none flex-column h-100">
-                <div class="chat-header">
+                <div class="support-chat-header">
                     <div class="d-flex align-items-center gap-3 min-w-0">
                         <div class="room-avatar-wrap">
                             <div id="activeCustomerAvatar" class="avatar-circle">K</div>
                             <span id="activePresenceDot" class="presence-dot"></span>
                         </div>
                         <div class="min-w-0">
-                            <div class="fw-bold d-flex align-items-center gap-2 flex-wrap">
-                                <span id="activeCustomerName">Khách hàng</span>
+                            <div class="fw-bold d-flex align-items-center gap-2 flex-wrap" style="color: var(--deep-sky-dark);">
+                                <span id="activeCustomerName">Hành khách</span>
                                 <span id="activeRoomIdBadge" class="room-badge">ROOM</span>
                                 <span id="activeRoomStatusBadge" class="room-status-badge status-badge-waiting">Đang chờ</span>
                             </div>
@@ -120,23 +129,23 @@
                     </div>
                 </div>
 
-                <!-- Khu vực tin nhắn -->
+                <!-- Vùng tin nhắn cuộn mượt trên nền trắng kem nhạt -->
                 <div id="supportMessages" class="messages-area"></div>
 
-                <!-- Gợi ý trả lời nhanh + thanh nhập tin -->
+                <!-- Thanh nhập tin nhắn dính gọn ở đáy -->
                 <div class="chat-composer">
                     <div class="d-flex gap-1 mb-2 overflow-auto pb-1">
-                        <button type="button" class="btn btn-outline-primary quick-reply-btn"
-                                data-reply="Xin chào! Tôi là nhân viên hỗ trợ. Tôi có thể giúp gì cho bạn hôm nay?">
-                            Lời chào mở đầu
+                        <button type="button" class="btn quick-reply-btn"
+                                data-reply="Xin chào quý khách! YUMORSKY có thể hỗ trợ gì cho chuyến bay của bạn hôm nay ạ?">
+                            <i class="bi bi-chat-heart me-1"></i>Lời chào YUMORSKY
                         </button>
-                        <button type="button" class="btn btn-outline-primary quick-reply-btn"
-                                data-reply="Cảm ơn bạn đã cung cấp thông tin. Vui lòng đợi trong giây lát để tôi kiểm tra nhé!">
-                            Đang kiểm tra
+                        <button type="button" class="btn quick-reply-btn"
+                                data-reply="Cảm ơn quý khách! Vui lòng cung cấp mã đặt chỗ để em kiểm tra thông tin vé và hành lý ngay ạ.">
+                            <i class="bi bi-ticket-perforated me-1"></i>Xin mã đặt chỗ
                         </button>
-                        <button type="button" class="btn btn-outline-primary quick-reply-btn"
-                                data-reply="Vấn đề đã được ghi nhận và xử lý. Bạn còn cần hỗ trợ thêm điều gì không ạ?">
-                            Đã xử lý xong
+                        <button type="button" class="btn quick-reply-btn"
+                                data-reply="Yêu cầu đổi lịch bay của quý khách đã được ghi nhận. Em sẽ phản hồi phương án tốt nhất trong ít phút ạ!">
+                            <i class="bi bi-calendar2-check me-1"></i>Kiểm tra đổi lịch
                         </button>
                     </div>
 
@@ -144,10 +153,10 @@
                         <input type="text"
                                id="supportMessageInput"
                                class="form-control chat-input"
-                               placeholder="Nhập câu trả lời gửi tới khách hàng..."
+                               placeholder="Nhập nội dung tư vấn gửi tới hành khách..."
                                autocomplete="off"
                                maxlength="500">
-                        <button type="submit" id="supportSendBtn" class="btn btn-primary btn-send">
+                        <button type="submit" id="supportSendBtn" class="btn btn-bordeaux btn-send">
                             <i class="bi bi-send-fill me-1"></i>Gửi trả lời
                         </button>
                     </form>
@@ -158,8 +167,8 @@
     </div>
 </main>
 
-<footer class="student-footer">
-    Bài tập Lập trình Web &bull; Spring Boot WebSocket (STOMP + SockJS) &bull;
+<footer class="support-footer">
+    YUMORSKY &bull; Bài tập Lập trình Web &bull; Spring Boot WebSocket (STOMP + SockJS) &bull;
     <strong>Dương Thị Như Ngọc</strong> (MSSV: <strong>24110038</strong>)
 </footer>
 
