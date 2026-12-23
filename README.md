@@ -158,8 +158,14 @@ Xem hướng dẫn chi tiết từng bước tại [HUONG_DAN_TEST.md](HUONG_DAN
 
 ## 6. Hình ảnh giao diện ứng dụng
 
-![Trang chủ / Đăng nhập YUMORSKY](docs/home.png)
+![Trang chủ / Đăng nhập YUMORSKY]
+<img width="1917" height="1037" alt="image" src="https://github.com/user-attachments/assets/4f432573-35b3-4b0d-9580-6f5222e336b0" />
 
-![Giao diện Khách hàng YUMORSKY](docs/customer-chat.png)
 
-![Giao diện Nhân viên hỗ trợ YUMORSKY](docs/support-dashboard.png)
+![Giao diện Khách hàng YUMORSKY]
+<img width="1917" height="1040" alt="image" src="https://github.com/user-attachments/assets/c5649176-0b66-4662-afee-d57a7e95d4ee" />
+
+
+![Giao diện Nhân viên hỗ trợ YUMORSKY]
+<img width="1917" height="1037" alt="image" src="https://github.com/user-attachments/assets/e5c84727-41f8-400a-b5f2-6f5693c2c669" />
+
